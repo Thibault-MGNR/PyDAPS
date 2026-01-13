@@ -18,7 +18,11 @@ RUN git clone https://gitlab.onelab.info/gmsh/gmsh.git /tmp/gmsh && \
     cmake -DENABLE_BUILD_SHARED=ON -DENABLE_FLTK=OFF -DENABLE_PETSC=OFF -DCMAKE_INSTALL_PREFIX=/usr/local .. && \
     make -j$(nproc) && \
     make install && \
-    rm -rf /tmp/gmsh
+    rm -rf /tmp/gmsh && \
+    cd /app && \
+    git clone https://github.com/gabime/spdlog.git && \
+    cd spdlog && mkdir build && cd build && \
+    cmake .. && cmake --build .
 
 ENV LD_LIBRARY_PATH="/usr/local/lib:${LD_LIBRARY_PATH}"
 

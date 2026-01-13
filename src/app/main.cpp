@@ -1,18 +1,19 @@
 #include <iostream>
-#include <gmsh.h>
-
-#include "mesh/graph/meshGraph.hpp"
-
+#include <mesh/reader/gmshReader.hpp>
+#include <spdlog/spdlog.h>
 
 int main(){
+    
     std::cout << "Hello world !";
-
-    gmsh::initialize();
-    gmsh::finalize();
-
     std::cout << std::endl;
 
-    MeshGraph graph;
+    RawMesh mesh;
+
+    GmshReader reader;
+
+    reader.read("../extern/maillage/cylinderkey.msh", mesh);
+
+    std::cout << "Dimension: " << mesh.dimension << std::endl;
 
     return 0;
 }

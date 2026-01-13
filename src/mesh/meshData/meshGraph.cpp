@@ -1,7 +1,17 @@
-#include "mesh/graph/meshGraph.hpp"
+#include "mesh/meshData/meshGraph.hpp"
 
 #include <limits>
 #include <stdexcept>
+#include <vector>
+
+
+/** Règles de suppression
+ * 
+ * Tout vertex isolé
+ * Tout edges ayant moins de 2 vertexes
+ * 
+ * 
+ */
 
 // ------------------------------
 
@@ -48,7 +58,7 @@ void MeshGraph::addEdge(const uint32_t index, const std::vector<uint32_t>& verti
 
         edge_ptr->index = index;
 
-        for(std::size_t i = 0; i < verticesLinked.size(); i ++){
+        for(std::size_t i = 0; i < verticesLinked.size(); i++){
             auto vertex_sptr = findVertex(verticesLinked[i]).lock();
 
             edge_ptr->vertices_ptr.push_back(vertex_sptr);
@@ -266,52 +276,88 @@ std::weak_ptr<Cell> MeshGraph::findCell(const uint32_t index) const noexcept{
 
 // ------------------------------
 
-void MeshGraph::deleteVertex(const uint32_t index){
-    
-    
+// void MeshGraph::deleteVertex(uint32_t index) {
+//     if (auto vertex = findVertex(index).lock()) {
+//         for (auto& weak_edge : vertex->edges_ptr)
+//             if (auto edge = weak_edge.lock())
+//                 std::erase_if(this->edges_, [&](const auto& e){ return e->index == edge->index;});
+//     }
+
+//     std::erase_if(this->vertices_, [&](const auto& v){ return v->index == index; });
+// }
+
+// ------------------------------
+
+// void MeshGraph::deleteEdge(const uint32_t index){
+//     if (auto edge = findEdge(index).lock()) {
+//         for (auto& weak_face : edge->faces_ptr)
+//             if (auto face = weak_face.lock())
+//                 std::erase_if(this->faces_, [&](const auto& f){ return f->index == face->index;});
+        
+//         for (auto& weak_vertex : edge->vertices_ptr)
+//             if (auto vertex = weak_vertex.lock())
+//                 std::erase_if(this->faces_, [&](const auto& f){ return f->index == face->index;});
+//     }
+
+//     std::erase_if(this->edges_, [&](const auto& v){ return v->index == index;});
+// }
+
+// ------------------------------
+
+// void MeshGraph::deleteFace(const uint32_t index){
+
+// }
+
+// ------------------------------
+
+// void MeshGraph::deleteCell(const uint32_t index){
+
+// }
+
+// ------------------------------
+
+void MeshGraph::_delVertex(const uint32_t index){
+    for(int i = 0; i < this->vertices_.size(); i++){
+        if(this->vertices_[i]->index == index){
+            this->vertices_.erase(this->vertices_.begin() + i);
+            return;
+        }
+    }
 }
 
 // ------------------------------
 
-void MeshGraph::deleteEdge(const uint32_t index){
-
+void MeshGraph::_delEdge(const uint32_t index){
+    for(int i = 0; i < this->edges_.size(); i++){
+        if(this->edges_[i]->index == index){
+            this->edges_.erase(this->edges_.begin() + i);
+            return;
+        }
+    }
 }
 
 // ------------------------------
 
-void MeshGraph::deleteFace(const uint32_t index){
-
+void MeshGraph::_delFace(const uint32_t index){
+    for(int i = 0; i < this->faces_.size(); i++){
+        if(this->faces_[i]->index == index){
+            this->faces_.erase(this->faces_.begin() + i);
+            return;
+        }
+    }
 }
 
 // ------------------------------
 
-void MeshGraph::deleteCell(const uint32_t index){
-
+void MeshGraph::_delCell(const uint32_t index){
+    for(int i = 0; i < this->cells_.size(); i++){
+        if(this->cells_[i]->index == index){
+            this->cells_.erase(this->cells_.begin() + i);
+            return;
+        }
+    }
 }
 
 // ------------------------------
 
-void MeshGraph::deleteVertices(const uint32_t index){
-
-}
-
-// ------------------------------
-
-void MeshGraph::deleteEdges(const uint32_t index){
-
-}
-
-// ------------------------------
-
-void MeshGraph::deleteFaces(const uint32_t index){
-
-}
-
-// ------------------------------
-
-void MeshGraph::deleteCells(const uint32_t index){
-
-}
-
-// ------------------------------
 

@@ -49,15 +49,10 @@ class MeshGraph{
         void addFaces(const std::vector<uint32_t>& indexes, const std::vector<std::vector<uint32_t>>& edgesLinked);
         void addCells(const std::vector<uint32_t>& indexes, const std::vector<std::vector<uint32_t>>& facesLinked);
         
-        void deleteVertex(const uint32_t index);
-        void deleteEdge(const uint32_t index);
-        void deleteFace(const uint32_t index);
-        void deleteCell(const uint32_t index);
-
-        void deleteVertices(const uint32_t index);
-        void deleteEdges(const uint32_t index);
-        void deleteFaces(const uint32_t index);
-        void deleteCells(const uint32_t index);
+        // void deleteVertex(const uint32_t index);
+        // void deleteEdge(const uint32_t index);
+        // void deleteFace(const uint32_t index);
+        // void deleteCell(const uint32_t index);
 
         bool vertexExists(const uint32_t index) const noexcept;
         bool edgeExists(const uint32_t index) const noexcept;
@@ -75,4 +70,9 @@ class MeshGraph{
         std::vector<std::shared_ptr<Edge>> edges_;
         std::vector<std::shared_ptr<Face>> faces_;
         std::vector<std::shared_ptr<Cell>> cells_;
+
+        void _delVertex(const uint32_t index);
+        void _delEdge(const uint32_t index);
+        void _delFace(const uint32_t index);
+        void _delCell(const uint32_t index);
 };

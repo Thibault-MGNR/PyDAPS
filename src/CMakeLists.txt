@@ -9,7 +9,8 @@ find_package(gmsh REQUIRED)
 
 set(SOURCES
     app/main.cpp
-    mesh/graph/meshGraph.cpp
+    # mesh/graph/meshGraph.cpp
+    mesh/reader/meshReader.cpp
     mesh/reader/gmshReader.cpp
 )
 
@@ -27,6 +28,7 @@ add_executable(fvm_cuda ${SOURCES})
 
 target_include_directories(fvm_cuda PRIVATE
     ${CMAKE_SOURCE_DIR}/src/include
+    ${CMAKE_SOURCE_DIR}/extern/spdlog/include
 )
 
 target_link_libraries(fvm_cuda PRIVATE Gmsh::gmsh)
