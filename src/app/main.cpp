@@ -3,17 +3,17 @@
 #include <spdlog/spdlog.h>
 
 int main(){
-    
-    std::cout << "Hello world !";
-    std::cout << std::endl;
-
     RawMesh mesh;
 
     GmshReader reader;
 
-    reader.read("../extern/maillage/cylinderkey.msh", mesh);
+    reader.read("../src/app/meshs/maillage/cylinderkey.msh", mesh);
 
     std::cout << "Dimension: " << mesh.dimension << std::endl;
+    std::cout << "Vertices: " << mesh.nVertexes << std::endl;
+    std::cout << "Edges: " << mesh.nEdges << std::endl;
+    std::cout << "Faces: " << mesh.nFaces << std::endl;
+    std::cout << "Cells: " << mesh.nCells << std::endl;
 
     return 0;
 }
