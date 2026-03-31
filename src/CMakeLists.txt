@@ -12,6 +12,7 @@ set(SOURCES
     # mesh/graph/meshGraph.cpp
     mesh/reader/meshReader.cpp
     mesh/reader/gmshReader.cpp
+    cuda/kernels.cu
 )
 
 # Si la cible n'existe pas, on la crée à la main
@@ -32,6 +33,10 @@ target_include_directories(fvm_cuda PRIVATE
 )
 
 target_link_libraries(fvm_cuda PRIVATE Gmsh::gmsh)
+
+set_target_properties(fvm_cuda PROPERTIES CUDA_SEPARABLE_COMPILATION ON)
+
+set_target_properties(fvm_cuda PROPERTIES CUDA_ARCHITECTURES "native")
 
 get_cmake_property(_targets TARGETS)
 message(STATUS "Targets found: ${_targets}")

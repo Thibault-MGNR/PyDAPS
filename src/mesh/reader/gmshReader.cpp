@@ -56,7 +56,7 @@ void GmshReader::read(const std::string& filename, RawMesh& mesh){
         std::cerr << "Impossible d'ouvrir le fichier " << filename << std::endl;
     }
 
-    mesh.dimension = gmsh::model::getDimension();
+    mesh.dimension = static_cast<MeshDimension>(gmsh::model::getDimension());
 
     // ------------ Nodes ------------
 

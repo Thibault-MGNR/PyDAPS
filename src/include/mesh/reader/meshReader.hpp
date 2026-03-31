@@ -6,17 +6,12 @@
 
 #include "type_defs.hpp"
 
-struct Vec3
-{
-    Real x, y, z;
-};
-
 struct RawMesh{
     unsigned int nCells;
     unsigned int nFaces;
     unsigned int nEdges;
     unsigned int nVertexes;
-    unsigned int dimension;
+    MeshDimension dimension;
 
     std::vector<Vec3> vertexPosition;
     std::vector<std::array<unsigned int, 2>> edgeVertexesIndex;

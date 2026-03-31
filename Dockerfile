@@ -32,4 +32,4 @@ ENV CMAKE_PREFIX_PATH="/usr/local"
 # ENV Gmsh_DIR=/usr/local/share/gmsh
 
 # Image creation: docker build -t fvm_gpu_explore:0.0.1 .
-# Container creation: docker run --gpus all -it --name fvm_gpu_dev_v0.0.1 --mount type=bind,src=/prj/fv_cuda_explorer,dst=/app fvm_gpu_explore:0.0.1 cd cm
+# Container creation: docker run --gpus all -it --name fvm_gpu_dev_v0.0.4 --mount type=bind,src=/prj/fv_cuda_explorer,dst=/app fvm_gpu_explore:0.0.2 cd cm

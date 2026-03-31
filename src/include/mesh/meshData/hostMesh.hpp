@@ -2,19 +2,10 @@
 
 #include "type_defs.hpp"
 #include "mesh/reader/meshReader.hpp"
+#include "math/sparseMatrixCSR.hpp"
 
 #include <vector>
 #include <array>
-
-template<typename T>
-struct CSR{
-    std::vector<T> data;
-    std::vector<unsigned int> offsets;
-
-    CSR() {
-        offsets.push_back(0);
-    }
-};
 
 /**
  * Classe contenant les données d'un mesh sur le CPU
@@ -22,16 +13,17 @@ struct CSR{
  * une architecture du type owner/neighbor sur les faces
  */
 class HostMesh{
+    public:
     unsigned int nCells;
     unsigned int nFaces;
     unsigned int nEdges;
     unsigned int nVertexes;
-    unsigned int dimension;
+    MeshDimension dimension;
 
     // Raw data
     std::vector<Vec3> vertexPosition;
-    CSR<unsigned int> faceEdgesIndex;
-    CSR<unsigned int> cellFacesIndex;
+    SparseMatrixCSR<unsigned int> faceEdgesIndex;
+    SparseMatrixCSR<unsigned int> cellFacesIndex;
     std::vector<std::array<unsigned int, 2>> edgeVertexesIndex;
 
     // Cells data
@@ -55,7 +47,7 @@ class HostMesh{
     std::vector<unsigned int> edgeFaceNeighbor;
 
     // Vertexes data
-    CSR<unsigned int> vertexEdgeNeighbour;
-    CSR<unsigned int> vertexFaceNeighbour;
-    CSR<unsigned int> vertexCellNeighbour;
+    SparseMatrixCSR<unsigned int> vertexEdgeNeighbour;
+    SparseMatrixCSR<unsigned int> vertexFaceNeighbour;
+    SparseMatrixCSR<unsigned int> vertexCellNeighbour;
 };
