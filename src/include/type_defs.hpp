@@ -1,3 +1,5 @@
+#pragma once
+
 #ifdef USE_DOUBLE_PRECISION
     using Real = double;
 #else

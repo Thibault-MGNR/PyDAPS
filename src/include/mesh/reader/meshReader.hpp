@@ -7,10 +7,10 @@
 #include "type_defs.hpp"
 
 struct RawMesh{
-    unsigned int nCells;
-    unsigned int nFaces;
-    unsigned int nEdges;
-    unsigned int nVertexes;
+    unsigned int nCells = 0;
+    unsigned int nFaces = 0;
+    unsigned int nEdges = 0;
+    unsigned int nVertexes = 0;
     MeshDimension dimension;
 
     std::vector<Vec3> vertexPosition;

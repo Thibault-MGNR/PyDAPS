@@ -20,6 +20,10 @@ class GmshReader : public  MeshReader {
 
     private:
         void handleNodes(RawMesh& mesh);
+        void handleTriangles(
+            RawMesh& mesh, 
+            const std::vector<std::size_t>& tags, 
+            const std::vector<std::size_t>& nodes);
         void handleTetrahedron(
             RawMesh& mesh, 
             const std::vector<std::size_t>& tags, 
@@ -31,6 +35,11 @@ class GmshReader : public  MeshReader {
             const std::vector<std::size_t>& nodes,
             const std::vector<std::vector<std::size_t>>& faces,
             const std::vector<std::vector<std::vector<std::size_t>>>& edges);
+        void extract2DElementsMeshConnectivity(
+            RawMesh& mesh, 
+            const std::vector<std::size_t>& tags, 
+            const std::vector<std::size_t>& nodes,
+            const std::vector<std::vector<std::size_t>>& edges);
 
         unsigned int getCellIndex(std::size_t GmshCellIndex);
         unsigned int getFaceIndex(const std::vector<std::size_t>& face);

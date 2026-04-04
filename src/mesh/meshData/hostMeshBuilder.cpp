@@ -10,22 +10,22 @@ void HostMeshBuilder::allocateMemory(HostMesh& mesh, const RawMesh& raw){
     mesh.nVertexes = raw.nVertexes;
     mesh.dimension = raw.dimension;
 
-    mesh.cellCentroide.resize(mesh.nCells, Vec3{0.0, 0.0, 0.0});
-    mesh.cellVolume.resize(mesh.nCells, 0.0);
 
-    mesh.faceNormal.resize(mesh.nFaces, Vec3{0.0, 0.0, 0.0});
-    mesh.faceCellToCell.resize(mesh.nFaces, Vec3{0.0, 0.0, 0.0});
-    mesh.faceCentroide.resize(mesh.nFaces, Vec3{0.0, 0.0, 0.0});
-    mesh.faceArea.resize(mesh.nFaces, 0.0);
-    mesh.faceCellOwner.resize(mesh.nFaces, std::numeric_limits<unsigned int>::max());
-    mesh.faceCellNeighbor.resize(mesh.nFaces, std::numeric_limits<unsigned int>::max());
+    mesh.cellCentroide = std::vector<Vec3>(mesh.nCells, Vec3{0.0, 0.0, 0.0});
+    mesh.cellCentroide = std::vector<Vec3>(mesh.nCells, Vec3{0.0, 0.0, 0.0});
+    mesh.cellVolume = std::vector<Real>(mesh.nCells, 0.0);
 
-    mesh.edgeNormal.resize(mesh.nEdges, Vec3{0.0, 0.0, 0.0});
-    mesh.edgeTangent.resize(mesh.nEdges, Vec3{0.0, 0.0, 0.0});
-    mesh.edgeCellToCell.resize(mesh.nEdges, Vec3{0.0, 0.0, 0.0});
-    mesh.edgeLength.resize(mesh.nEdges, 0.0);
-    mesh.edgeFaceOwner.resize(mesh.nEdges, std::numeric_limits<unsigned int>::max());
-    mesh.edgeFaceNeighbor.resize(mesh.nEdges, std::numeric_limits<unsigned int>::max());
+    mesh.faceNormal = std::vector<Vec3>(mesh.nFaces, Vec3{0.0, 0.0, 0.0});
+    mesh.faceCellToCell = std::vector<Vec3>(mesh.nFaces, Vec3{0.0, 0.0, 0.0});
+    mesh.faceCentroide = std::vector<Vec3>(mesh.nFaces, Vec3{0.0, 0.0, 0.0});
+    mesh.faceTangent = std::vector<Vec3>(mesh.nFaces, Vec3{0.0, 0.0, 0.0});
+    mesh.faceArea = std::vector<Real>(mesh.nFaces, 0.0);
+    mesh.faceCellOwner = std::vector<unsigned int>(mesh.nFaces, _UINT_MAX);
+    mesh.faceCellNeighbor = std::vector<unsigned int>(mesh.nFaces, _UINT_MAX);
+
+    mesh.edgeNormal = std::vector<Vec3>(mesh.nEdges, Vec3{0.0, 0.0, 0.0});
+    mesh.edgeTangent = std::vector<Vec3>(mesh.nEdges, Vec3{0.0, 0.0, 0.0});
+    mesh.edgeLength = std::vector<Real>(mesh.nEdges, 0.0);
 }
 
 // ------------------------------
@@ -38,7 +38,16 @@ void HostMeshBuilder::buildCSRData(HostMesh& mesh, const RawMesh& raw){
 // ------------------------------
 
 void HostMeshBuilder::buildConnectivity(HostMesh& mesh, const RawMesh& raw){
-
+    for (unsigned int cellId = 0; cellId < mesh.nCells; cellId++){
+        auto facesOfCell = raw.cellFacesIndex[cellId];
+        for (unsigned int faceId : facesOfCell){
+            if (mesh.faceCellOwner[faceId] == _UINT_MAX){
+                mesh.faceCellOwner[faceId] = cellId;
+            } else {
+                mesh.faceCellNeighbor[faceId] = cellId;
+            }
+        }
+    }
 }
 
 // ------------------------------
@@ -68,17 +77,17 @@ void HostMeshBuilder::computeGeometry(HostMesh& mesh, const RawMesh& raw){
 // ------------------------------
 
 void HostMeshBuilder::compute1DGeometry(HostMesh& mesh, const RawMesh& raw){
-
+    throw std::runtime_error("Les maillages en 1D ne sont pas encore supporté");
 }
 
 // ------------------------------
 
 void HostMeshBuilder::compute2DGeometry(HostMesh& mesh, const RawMesh& raw){
-
+    
 }
 
 // ------------------------------
 
 void HostMeshBuilder::compute3DGeometry(HostMesh& mesh, const RawMesh& raw){
-
+    throw std::runtime_error("Les maillages en 3D ne sont pas encore supporté");
 }

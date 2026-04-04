@@ -13,6 +13,7 @@ set(SOURCES
     mesh/reader/meshReader.cpp
     mesh/reader/gmshReader.cpp
     cuda/kernels.cu
+    mesh/meshData/hostMeshBuilder.cpp
 )
 
 # Si la cible n'existe pas, on la crée à la main

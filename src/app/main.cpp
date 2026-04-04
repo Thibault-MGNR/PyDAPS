@@ -4,14 +4,16 @@
 
 #include "cuda/kernels.hpp"
 
-#include "math/sparseMatrixCSR.hpp"
+#include "mesh/meshData/hostMeshBuilder.hpp"
 
 int main(){
     
     GmshReader reader;
     
     RawMesh mesh;
-    reader.read("../src/app/meshs/maillage/cylinderkey.msh", mesh);
+    reader.read("../src/app/meshs/maillage/barwith4holes.msh", mesh);
+
+    HostMesh hostMesh = HostMeshBuilder::buildFromRaw(mesh);
 
     std::cout << "Dimension: " << static_cast<unsigned int>(mesh.dimension) << std::endl;
     std::cout << "Vertices: " << mesh.nVertexes << std::endl;

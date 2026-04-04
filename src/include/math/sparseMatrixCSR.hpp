@@ -2,6 +2,9 @@
 
 #include <vector>
 #include <iostream>
+#include <limits>
+
+#define _UINT_MAX std::numeric_limits<unsigned int>::max()
 
 template <typename T>
 class SparseMatrixCSR {
@@ -11,20 +14,20 @@ class SparseMatrixCSR {
             _numRows = 0;
         }
 
-        SparseMatrixCSR(const std::vector<std::vector<T>>& denseMatrix){
-            compressToCSR(denseMatrix);
+        SparseMatrixCSR(const std::vector<std::vector<T>>& vectorsArray){
+            compressToCSR(vectorsArray);
         }
 
-        void compressToCSR(const std::vector<std::vector<T>>& denseMatrix){
+        void compressToCSR(const std::vector<std::vector<T>>& vectorsArray){
             _rowPtr.push_back(0);
             int current_nnz = 0;
 
-            _numRows = denseMatrix.size();
+            _numRows = vectorsArray.size();
             _numCols = 0;
 
-            for (int i = 0; i < denseMatrix.size(); i++) {
-                for (int j = 0; j < denseMatrix[i].size(); j++) {
-                    T value = denseMatrix[i][j];
+            for (int i = 0; i < vectorsArray.size(); i++) {
+                for (int j = 0; j < vectorsArray[i].size(); j++) {
+                    T value = vectorsArray[i][j];
                     
                     if (value != 0) {
                         _values.push_back(value);

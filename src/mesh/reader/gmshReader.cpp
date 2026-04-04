@@ -83,7 +83,7 @@ void GmshReader::read(const std::string& filename, RawMesh& mesh){
             
             case GmshElementType::TRIANGLE_3N:
                 /* code */
-                std::cout << "TRIANGLE_3N" << std::endl;
+                handleTriangles(mesh, tags, nodes);
                 break;
             
             case GmshElementType::QUADRANGLE_4N:
@@ -195,6 +195,60 @@ void GmshReader::extract3DElementsMeshConnectivity(
 
 // ------------------------------
 
+void GmshReader::extract2DElementsMeshConnectivity(
+    RawMesh& mesh, 
+    const std::vector<std::size_t>& tags, 
+    const std::vector<std::size_t>& nodes,
+    const std::vector<std::vector<std::size_t>>& edges){
+
+    mesh.nCells += tags.size();
+
+    std::size_t nodesPerElement = 0;
+
+    for (const auto& edge : edges) {
+        auto it = std::max_element(edge.begin(), edge.end());
+        if (*it > nodesPerElement)
+            nodesPerElement = *it;
+    }
+
+    nodesPerElement++;
+
+    std::cout << "edges[0].size(): " << edges[0].size() << std::endl;
+
+    for(std::size_t e = 0; e < tags.size(); e++){
+        unsigned int gmshCellIndex = tags[e];
+        unsigned int cellIndex = getCellIndex(gmshCellIndex);
+
+        int nodePadding = e * nodesPerElement;
+        std::vector<std::size_t> face = std::vector<std::size_t>(2, 0);
+        std::vector<std::size_t> edge = {0, 0};
+
+        for(int f = 0; f < int(edges.size()); f++){
+            for(int j = 0; j < 2; j++){
+                face[j] = gmshToSolverVertexIndex[nodes[nodePadding + edges[f][j]]];
+            }
+
+            unsigned int faceIndex = getFaceIndex(face);
+
+            if (mesh.cellFacesIndex.size() <= cellIndex)
+                mesh.cellFacesIndex.resize(cellIndex + 1);
+
+            if (std::find(mesh.cellFacesIndex[cellIndex].begin(), mesh.cellFacesIndex[cellIndex].end(), faceIndex) == mesh.cellFacesIndex[cellIndex].end()) {
+                mesh.cellFacesIndex[cellIndex].push_back(faceIndex);
+            }
+
+            edge[0] = gmshToSolverVertexIndex[nodes[nodePadding + edges[f][0]]];
+            edge[1] = gmshToSolverVertexIndex[nodes[nodePadding + edges[f][1]]];
+            unsigned int edgeIndex = getEdgeIndex(edge);
+
+            if (mesh.faceEdgesIndex.size() <= faceIndex)
+                mesh.faceEdgesIndex.resize(faceIndex + 1);
+        }
+    }
+}
+
+// ------------------------------
+
 void GmshReader::handleTetrahedron(RawMesh& mesh, const std::vector<std::size_t>& tags, const std::vector<std::size_t>& nodes){
     std::vector<std::vector<std::size_t>> faces = {{
         {{0, 2, 3}},
@@ -256,6 +310,16 @@ unsigned int GmshReader::getCellIndex(std::size_t GmshCellIndex){
 }
 
 // ------------------------------
+
+ void GmshReader::handleTriangles(RawMesh& mesh, const std::vector<std::size_t>& tags, const std::vector<std::size_t>& nodes){
+    std::vector<std::vector<std::size_t>> edges = {
+        {{0, 1}}, 
+        {{1, 2}}, 
+        {{2, 0}}
+    };
+
+    extract2DElementsMeshConnectivity(mesh, tags, nodes, edges);
+}
 
 // ------------------------------
 
