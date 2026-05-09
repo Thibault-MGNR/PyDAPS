@@ -1,0 +1,62 @@
+@startuml system_architecture
+
+allowmixing
+
+' ── Sources ──────────────────────────────────
+
+file "gmsh_file.msh" as GmshFile
+
+' ── Structures ───────────────────────────────
+
+class RawMeshConnectivity <<struct>> {
+
+}
+
+class HostMeshGeometry <<struct>> {
+
+}
+
+class DeviceMeshGeometry <<struct>> {
+
+}
+
+' ── Class ────────────────────────────────
+
+interface MeshReader {
+
+}
+
+class GmshReader {
+
+}
+
+interface GeometryBuilder {
+
+}
+
+class HostMeshGeometryCalculator {
+
+}
+
+class DeviceMeshGeometryCalculator {
+    
+}
+
+' ── Relations ────────────────────────────────
+
+GmshReader .left.> GmshFile : reads
+GmshReader ..> RawMeshConnectivity : <<create>> / updates
+MeshReader <|-- GmshReader
+
+GeometryBuilder <|-up- HostMeshGeometryCalculator
+GeometryBuilder <|-up- DeviceMeshGeometryCalculator
+
+HostMeshGeometryCalculator ..> HostMeshGeometry : initializes & builds
+DeviceMeshGeometryCalculator ..> DeviceMeshGeometry : initializes & builds
+
+HostMeshGeometryCalculator .right.> RawMeshConnectivity : reads
+DeviceMeshGeometryCalculator .left.> RawMeshConnectivity : reads
+
+
+
+@enduml

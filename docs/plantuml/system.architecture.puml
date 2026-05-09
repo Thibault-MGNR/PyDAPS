@@ -1,0 +1,83 @@
+@startuml system_architecture
+
+allowmixing
+
+' ── Sources ──────────────────────────────────
+file "gmsh_file.msh" as GmshFile
+
+' ── Structures ───────────────────────────────
+
+class RawMeshConnectivity <<struct>> {
+  .. Counter ..
+  nCells      : int
+  nFaces      : int
+  nEdges      : int
+  nVertexes   : int
+  dimension   : MeshDimension
+  .. Connectivity ..
+  vertexPosition      : vector<Vec3>
+  edgeVertexesIndex   : vector<array<uint,2>>
+  faceEdgesIndex      : vector<vector<uint>>
+  cellFacesIndex      : vector<vector<uint>>
+  faceVertexesIndex   : vector<vector<size_t>>
+  cellVertexesIndex   : vector<vector<size_t>>
+}
+
+class HostMesh <<struct>> {
+  .. Cells ..
+  cellCentroide : vector<Vec3>
+  cellVolume    : vector<Real>
+  .. Faces ..
+  faceNormal      : vector<Vec3>
+  faceCellToCell  : vector<Vec3>
+  faceCentroide   : vector<Vec3>
+  faceTangent     : vector<Vec3>   /' 2D only '/
+  faceArea        : vector<Real>
+  faceCellOwner   : vector<uint>
+  faceCellNeighbor: vector<uint>
+  .. Edges ..
+  edgeNormal  : vector<Vec3>
+  edgeTangent : vector<Vec3>
+  edgeLength  : vector<Real>
+  .. Nodes ..
+  vertexEdgeNeighbour : SparseMatrixCSR<uint>
+  vertexFaceNeighbour : SparseMatrixCSR<uint>
+  vertexCellNeighbour : SparseMatrixCSR<uint>
+}
+
+' ── Class ────────────────────────────────
+
+interface MeshReader{
+  + ~MeshReader()
+  + read(filename: string, mesh: RawMeshConnectivity) : void
+}
+
+class GmshReader {
+  ' --- Attributs Publics (Maps d'indexation) ---
+  + gmshToSolverVertexIndex : Map
+  + solverToGmshVertexIndex : Map
+  + cellMap : Map
+  + faceMap : Map
+  + edgeMap : Map
+
+  ' --- Méthodes Publiques ---
+  + GmshReader()
+  + read(filename: string, inout mesh: RawMeshConnectivity) : void
+}
+
+class HostMeshBuilder {
+  + {static} buildFromRaw(raw: RawMeshConnectivity) : HostMesh
+}
+
+' ── Relations ────────────────────────────────
+
+RawMeshConnectivity <|-- HostMesh : extends
+MeshReader <|-- GmshReader
+
+GmshReader ..> GmshFile : reads
+GmshReader ..> RawMeshConnectivity : uses
+
+RawMeshConnectivity <.. HostMeshBuilder : reads
+HostMeshBuilder ..> HostMesh : initializes & builds
+
+@enduml

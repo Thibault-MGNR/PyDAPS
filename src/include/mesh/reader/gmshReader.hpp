@@ -9,7 +9,7 @@
 class GmshReader : public  MeshReader {
     public:
         GmshReader();
-        void read(const std::string& filename, RawMesh& mesh) override;
+        void read(const std::string& filename, RawMeshConnectivity& mesh) override;
 
         std::unordered_map<std::size_t, unsigned int> gmshToSolverVertexIndex;
         std::unordered_map<std::size_t, unsigned int> solverToGmshVertexIndex;
@@ -19,24 +19,24 @@ class GmshReader : public  MeshReader {
         std::unordered_map<std::vector<std::size_t>, unsigned int, VectorHash> edgeMap;
 
     private:
-        void handleNodes(RawMesh& mesh);
+        void handleNodes(RawMeshConnectivity& mesh);
         void handleTriangles(
-            RawMesh& mesh, 
+            RawMeshConnectivity& mesh, 
             const std::vector<std::size_t>& tags, 
             const std::vector<std::size_t>& nodes);
         void handleTetrahedron(
-            RawMesh& mesh, 
+            RawMeshConnectivity& mesh, 
             const std::vector<std::size_t>& tags, 
             const std::vector<std::size_t>& nodes);
 
         void extract3DElementsMeshConnectivity(
-            RawMesh& mesh, 
+            RawMeshConnectivity& mesh, 
             const std::vector<std::size_t>& tags, 
             const std::vector<std::size_t>& nodes,
             const std::vector<std::vector<std::size_t>>& faces,
             const std::vector<std::vector<std::vector<std::size_t>>>& edges);
         void extract2DElementsMeshConnectivity(
-            RawMesh& mesh, 
+            RawMeshConnectivity& mesh, 
             const std::vector<std::size_t>& tags, 
             const std::vector<std::size_t>& nodes,
             const std::vector<std::vector<std::size_t>>& edges);
@@ -44,5 +44,8 @@ class GmshReader : public  MeshReader {
         unsigned int getCellIndex(std::size_t GmshCellIndex);
         unsigned int getFaceIndex(const std::vector<std::size_t>& face);
         unsigned int getEdgeIndex(const std::vector<std::size_t>& edge);
-
+        std::size_t calculateNodesPerElement(const std::vector<std::vector<std::size_t>>& subElements) const;
+        void addUniqueRelation(std::vector<std::vector<unsigned int>>& indexMap, unsigned int parentIndex, unsigned int childIndex);
+        void setFaceVertices(RawMeshConnectivity& mesh, unsigned int faceIndex, const std::vector<std::size_t>& faceVertices);
+        void setCellVertices(RawMeshConnectivity& mesh, unsigned int cellIndex, const std::vector<std::size_t>& cellVertices);
 };

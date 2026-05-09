@@ -6,6 +6,8 @@
 
 set(gmsh_DIR "/usr/local/share/gmsh")
 find_package(gmsh REQUIRED)
+find_package(CUDAToolkit REQUIRED)
+
 
 set(SOURCES
     app/main.cpp
@@ -33,7 +35,12 @@ target_include_directories(fvm_cuda PRIVATE
     ${CMAKE_SOURCE_DIR}/extern/spdlog/include
 )
 
-target_link_libraries(fvm_cuda PRIVATE Gmsh::gmsh)
+target_link_libraries(fvm_cuda 
+    PRIVATE 
+        Gmsh::gmsh
+        CUDA::cublas
+        CUDA::cudart
+)
 
 set_target_properties(fvm_cuda PROPERTIES CUDA_SEPARABLE_COMPILATION ON)
 

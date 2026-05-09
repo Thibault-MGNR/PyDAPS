@@ -26,7 +26,7 @@ GmshReader::GmshReader(){
 
 // ------------------------------
 
-void GmshReader::handleNodes(RawMesh& mesh){
+void GmshReader::handleNodes(RawMeshConnectivity& mesh){
     std::vector<std::size_t> nodeTags;
     std::vector<double> nodeCoords;
     std::vector<double> parametricCoords;
@@ -47,7 +47,7 @@ void GmshReader::handleNodes(RawMesh& mesh){
 
 // ------------------------------
 
-void GmshReader::read(const std::string& filename, RawMesh& mesh){
+void GmshReader::read(const std::string& filename, RawMeshConnectivity& mesh){
     gmsh::initialize();
 
     try {
@@ -121,7 +121,7 @@ void GmshReader::read(const std::string& filename, RawMesh& mesh){
         }
     }
 
-    mesh.nFaces = mesh.faceEdgesIndex.size();
+    mesh.nFaces = mesh.faceVertexesIndex.size();
     mesh.nEdges = mesh.edgeVertexesIndex.size();
     mesh.nVertexes = mesh.vertexPosition.size();
 
@@ -130,61 +130,115 @@ void GmshReader::read(const std::string& filename, RawMesh& mesh){
 
 // ------------------------------
 
+// Associe les index uniques des nœuds (vertices) à une face donnée
+void GmshReader::setFaceVertices(RawMeshConnectivity& mesh, unsigned int faceIndex, const std::vector<std::size_t>& faceVertices) {
+    if (mesh.faceVertexesIndex.size() <= faceIndex) {
+        mesh.faceVertexesIndex.resize(faceIndex + 1);
+    }
+    
+    // Si la liste des nœuds pour cette face est vide, on l'initialise
+    if (mesh.faceVertexesIndex[faceIndex].empty()) {
+        // Copie des index des nœuds constituant la face
+        mesh.faceVertexesIndex[faceIndex] = faceVertices;
+    }
+}
+
+// ------------------------------
+
+// Associe les index uniques des nœuds (vertices) à une cellule donnée
+void GmshReader::setCellVertices(RawMeshConnectivity& mesh, unsigned int cellIndex, const std::vector<std::size_t>& cellVertices) {
+    if (mesh.cellVertexesIndex.size() <= cellIndex) {
+        mesh.cellVertexesIndex.resize(cellIndex + 1);
+    }
+    
+    // Si la liste des nœuds pour cette cellule est vide, on l'initialise
+    if (mesh.cellVertexesIndex[cellIndex].empty()) {
+        mesh.cellVertexesIndex[cellIndex] = cellVertices;
+    }
+}
+
+// ------------------------------
+
+// Calcule le nombre de noeuds par élément en trouvant l'index maximum + 1
+std::size_t GmshReader::calculateNodesPerElement(const std::vector<std::vector<std::size_t>>& subElements) const {
+    std::size_t nodesPerElement = 0;
+    for (const auto& subEl : subElements) {
+        auto it = std::max_element(subEl.begin(), subEl.end());
+        if (it != subEl.end() && *it > nodesPerElement) {
+            nodesPerElement = *it;
+        }
+    }
+    return nodesPerElement + 1;
+}
+
+// ------------------------------
+
+// Ajoute un sous-index à un index principal uniquement s'il n'existe pas déjà
+void GmshReader::addUniqueRelation(std::vector<std::vector<unsigned int>>& indexMap, unsigned int parentIndex, unsigned int childIndex) {
+    if (indexMap.size() <= parentIndex) {
+        indexMap.resize(parentIndex + 1);
+    }
+    auto& children = indexMap[parentIndex];
+    if (std::find(children.begin(), children.end(), childIndex) == children.end()) {
+        children.push_back(childIndex);
+    }
+}
+
+// ------------------------------
+
 void GmshReader::extract3DElementsMeshConnectivity(
-    RawMesh& mesh, 
+    RawMeshConnectivity& mesh, 
     const std::vector<std::size_t>& tags, 
     const std::vector<std::size_t>& nodes,
     const std::vector<std::vector<std::size_t>>& faces,
-    const std::vector<std::vector<std::vector<std::size_t>>>& edges){
-
+    const std::vector<std::vector<std::vector<std::size_t>>>& edges)
+    
+{
     mesh.nCells += tags.size();
+    std::size_t nodesPerElement = calculateNodesPerElement(faces);
 
-    std::size_t nodesPerElement = 0;
+    // Pré-allocation pour optimiser les performances
+    std::vector<std::size_t> face(faces[0].size(), 0);
+    std::vector<std::size_t> edge(2, 0);
+    std::vector<std::size_t> cellVertices(nodesPerElement, 0);
 
-    for (const auto& face : faces) {
-        auto it = std::max_element(face.begin(), face.end());
-        if (it != face.end() && *it > nodesPerElement)
-            nodesPerElement = *it;
-    }
-
-    nodesPerElement++;
-
-    for(std::size_t e = 0; e < tags.size(); e++){
+    for (std::size_t e = 0; e < tags.size(); e++) {
         unsigned int gmshCellIndex = tags[e];
         unsigned int cellIndex = getCellIndex(gmshCellIndex);
-
         int nodePadding = e * nodesPerElement;
-        std::vector<std::size_t> face = std::vector<std::size_t>(faces[0].size(), 0);
-        std::vector<std::size_t> edge = {0, 0};
 
-        for(int f = 0; f < int(faces.size()); f++){
-            for(int j = 0; j < int(faces[0].size()); j++){
+        for (std::size_t i = 0; i < nodesPerElement; i++) {
+            cellVertices[i] = gmshToSolverVertexIndex[nodes[nodePadding + i]];
+        }
+        setCellVertices(mesh, cellIndex, cellVertices);
+
+        for (std::size_t f = 0; f < faces.size(); f++) {
+            
+            // 1. Traitement des faces
+            for (std::size_t j = 0; j < faces[0].size(); j++) {
                 face[j] = gmshToSolverVertexIndex[nodes[nodePadding + faces[f][j]]];
             }
-
+            
             unsigned int faceIndex = getFaceIndex(face);
+            setFaceVertices(mesh, faceIndex, face);
+            addUniqueRelation(mesh.cellFacesIndex, cellIndex, faceIndex);
 
-            if (mesh.cellFacesIndex.size() <= cellIndex)
-                mesh.cellFacesIndex.resize(cellIndex + 1);
-
-            if (std::find(mesh.cellFacesIndex[cellIndex].begin(), mesh.cellFacesIndex[cellIndex].end(), faceIndex) == mesh.cellFacesIndex[cellIndex].end()) {
-                mesh.cellFacesIndex[cellIndex].push_back(faceIndex);
-            }
-
-            for(int ed = 0; ed < int(edges[0].size()); ed++){
+            // 2. Traitement des arêtes liées à la face
+            for (std::size_t ed = 0; ed < edges[0].size(); ed++) {
                 edge[0] = gmshToSolverVertexIndex[nodes[nodePadding + edges[f][ed][0]]];
                 edge[1] = gmshToSolverVertexIndex[nodes[nodePadding + edges[f][ed][1]]];
+                
                 unsigned int edgeIndex = getEdgeIndex(edge);
-
-                if (mesh.faceEdgesIndex.size() <= faceIndex)
-                    mesh.faceEdgesIndex.resize(faceIndex + 1);
-
-                if (std::find(mesh.faceEdgesIndex[faceIndex].begin(), mesh.faceEdgesIndex[faceIndex].end(), edgeIndex) == mesh.faceEdgesIndex[faceIndex].end()) {
-                    mesh.faceEdgesIndex[faceIndex].push_back(edgeIndex);
-
-                    if (mesh.edgeVertexesIndex.size() <= edgeIndex)
+                
+                // Enregistre l'arête dans la face si elle n'y est pas
+                std::size_t currentEdgesCount = mesh.faceEdgesIndex.size() > faceIndex ? mesh.faceEdgesIndex[faceIndex].size() : 0;
+                addUniqueRelation(mesh.faceEdgesIndex, faceIndex, edgeIndex);
+                
+                // Si la taille a augmenté, c'est que l'arête a été ajoutée. On initialise donc ses sommets.
+                if (mesh.faceEdgesIndex[faceIndex].size() > currentEdgesCount) {
+                    if (mesh.edgeVertexesIndex.size() <= edgeIndex) {
                         mesh.edgeVertexesIndex.resize(edgeIndex + 1);
-
+                    }
                     mesh.edgeVertexesIndex[edgeIndex][0] = edge[0];
                     mesh.edgeVertexesIndex[edgeIndex][1] = edge[1];
                 }
@@ -196,60 +250,47 @@ void GmshReader::extract3DElementsMeshConnectivity(
 // ------------------------------
 
 void GmshReader::extract2DElementsMeshConnectivity(
-    RawMesh& mesh, 
+    RawMeshConnectivity& mesh, 
     const std::vector<std::size_t>& tags, 
     const std::vector<std::size_t>& nodes,
-    const std::vector<std::vector<std::size_t>>& edges){
-
+    const std::vector<std::vector<std::size_t>>& edges)
+{
     mesh.nCells += tags.size();
+    std::size_t nodesPerElement = edges.size();
 
-    std::size_t nodesPerElement = 0;
+    std::vector<std::size_t> face(2, 0); /// corresponds to an edge of the mesh
+    std::vector<std::size_t> cellVertices(nodesPerElement, 0);
 
-    for (const auto& edge : edges) {
-        auto it = std::max_element(edge.begin(), edge.end());
-        if (*it > nodesPerElement)
-            nodesPerElement = *it;
-    }
-
-    nodesPerElement++;
-
-    std::cout << "edges[0].size(): " << edges[0].size() << std::endl;
-
-    for(std::size_t e = 0; e < tags.size(); e++){
+    // Loop over each elements
+    for (std::size_t e = 0; e < tags.size(); e++) {
         unsigned int gmshCellIndex = tags[e];
         unsigned int cellIndex = getCellIndex(gmshCellIndex);
-
         int nodePadding = e * nodesPerElement;
-        std::vector<std::size_t> face = std::vector<std::size_t>(2, 0);
-        std::vector<std::size_t> edge = {0, 0};
 
-        for(int f = 0; f < int(edges.size()); f++){
-            for(int j = 0; j < 2; j++){
-                face[j] = gmshToSolverVertexIndex[nodes[nodePadding + edges[f][j]]];
-            }
+        // fill cellVertices with corresponding nodes indexes
+        for (std::size_t i = 0; i < nodesPerElement; i++) {
+            cellVertices[i] = gmshToSolverVertexIndex[nodes[nodePadding + i]];
+        }
+
+        setCellVertices(mesh, cellIndex, cellVertices);
+
+        for (std::size_t f = 0; f < edges.size(); f++) {
+            // En 2D, les "faces" bounding la cellule sont des arêtes (2 noeuds)
+            face[0] = gmshToSolverVertexIndex[nodes[nodePadding + edges[f][0]]];
+            face[1] = gmshToSolverVertexIndex[nodes[nodePadding + edges[f][1]]];
 
             unsigned int faceIndex = getFaceIndex(face);
-
-            if (mesh.cellFacesIndex.size() <= cellIndex)
-                mesh.cellFacesIndex.resize(cellIndex + 1);
-
-            if (std::find(mesh.cellFacesIndex[cellIndex].begin(), mesh.cellFacesIndex[cellIndex].end(), faceIndex) == mesh.cellFacesIndex[cellIndex].end()) {
-                mesh.cellFacesIndex[cellIndex].push_back(faceIndex);
-            }
-
-            edge[0] = gmshToSolverVertexIndex[nodes[nodePadding + edges[f][0]]];
-            edge[1] = gmshToSolverVertexIndex[nodes[nodePadding + edges[f][1]]];
-            unsigned int edgeIndex = getEdgeIndex(edge);
-
-            if (mesh.faceEdgesIndex.size() <= faceIndex)
-                mesh.faceEdgesIndex.resize(faceIndex + 1);
+            setFaceVertices(mesh, faceIndex, face);
+            addUniqueRelation(mesh.cellFacesIndex, cellIndex, faceIndex);
         }
     }
+
+
 }
 
 // ------------------------------
 
-void GmshReader::handleTetrahedron(RawMesh& mesh, const std::vector<std::size_t>& tags, const std::vector<std::size_t>& nodes){
+void GmshReader::handleTetrahedron(RawMeshConnectivity& mesh, const std::vector<std::size_t>& tags, const std::vector<std::size_t>& nodes){
     std::vector<std::vector<std::size_t>> faces = {{
         {{0, 2, 3}},
         {{2, 1, 3}},
@@ -311,7 +352,7 @@ unsigned int GmshReader::getCellIndex(std::size_t GmshCellIndex){
 
 // ------------------------------
 
- void GmshReader::handleTriangles(RawMesh& mesh, const std::vector<std::size_t>& tags, const std::vector<std::size_t>& nodes){
+ void GmshReader::handleTriangles(RawMeshConnectivity& mesh, const std::vector<std::size_t>& tags, const std::vector<std::size_t>& nodes){
     std::vector<std::vector<std::size_t>> edges = {
         {{0, 1}}, 
         {{1, 2}}, 

@@ -10,7 +10,7 @@ inline Real computeArea(std::vector<Vec3> nodesPosition);
 
 inline Real computeLength(std::array<Real, 2> nodesPosition);
 
-inline Real computeCentroid(std::vector<Vec3> nodesPosition);
+inline Vec3 computeCentroid(std::vector<Vec3> nodesPosition);
 
 inline Real computeVolume(std::vector<Vec3> nodesPosition);
 

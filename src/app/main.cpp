@@ -10,7 +10,8 @@ int main(){
     
     GmshReader reader;
     
-    RawMesh mesh;
+    RawMeshConnectivity mesh;
+
     reader.read("../src/app/meshs/maillage/barwith4holes.msh", mesh);
 
     HostMesh hostMesh = HostMeshBuilder::buildFromRaw(mesh);

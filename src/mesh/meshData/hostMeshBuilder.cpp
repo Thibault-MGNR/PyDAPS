@@ -3,7 +3,9 @@
 #include <iostream>
 #include <limits>
 
-void HostMeshBuilder::allocateMemory(HostMesh& mesh, const RawMesh& raw){
+#include "math/geoUtils.hpp"
+
+void HostMeshBuilder::allocateMemory(HostMesh& mesh, const RawMeshConnectivity& raw){
     mesh.nCells = raw.nCells;
     mesh.nFaces = raw.nFaces;
     mesh.nEdges = raw.nEdges;
@@ -30,17 +32,18 @@ void HostMeshBuilder::allocateMemory(HostMesh& mesh, const RawMesh& raw){
 
 // ------------------------------
 
-void HostMeshBuilder::buildCSRData(HostMesh& mesh, const RawMesh& raw){
+void HostMeshBuilder::buildCSRData(HostMesh& mesh, const RawMeshConnectivity& raw){
     mesh.faceEdgesIndex.compressToCSR(raw.faceEdgesIndex);
     mesh.cellFacesIndex.compressToCSR(raw.cellFacesIndex);
 }
 
 // ------------------------------
 
-void HostMeshBuilder::buildConnectivity(HostMesh& mesh, const RawMesh& raw){
+void HostMeshBuilder::buildConnectivity(HostMesh& mesh, const RawMeshConnectivity& raw){
     for (unsigned int cellId = 0; cellId < mesh.nCells; cellId++){
         auto facesOfCell = raw.cellFacesIndex[cellId];
         for (unsigned int faceId : facesOfCell){
+            std::cout << faceId << " --> " << mesh.faceCellOwner.size() << std::endl;
             if (mesh.faceCellOwner[faceId] == _UINT_MAX){
                 mesh.faceCellOwner[faceId] = cellId;
             } else {
@@ -52,7 +55,7 @@ void HostMeshBuilder::buildConnectivity(HostMesh& mesh, const RawMesh& raw){
 
 // ------------------------------
 
-void HostMeshBuilder::computeGeometry(HostMesh& mesh, const RawMesh& raw){
+void HostMeshBuilder::computeGeometry(HostMesh& mesh, const RawMeshConnectivity& raw){
     mesh.vertexPosition = raw.vertexPosition;
     mesh.edgeVertexesIndex = raw.edgeVertexesIndex;
 
@@ -76,18 +79,27 @@ void HostMeshBuilder::computeGeometry(HostMesh& mesh, const RawMesh& raw){
 
 // ------------------------------
 
-void HostMeshBuilder::compute1DGeometry(HostMesh& mesh, const RawMesh& raw){
+void HostMeshBuilder::compute1DGeometry(HostMesh& mesh, const RawMeshConnectivity& raw){
     throw std::runtime_error("Les maillages en 1D ne sont pas encore supporté");
 }
 
 // ------------------------------
 
-void HostMeshBuilder::compute2DGeometry(HostMesh& mesh, const RawMesh& raw){
-    
+void HostMeshBuilder::compute2DGeometry(HostMesh& mesh, const RawMeshConnectivity& raw){
+    // Cells
+    for(int i = 0; i < mesh.nCells; i++){
+        // mesh.cellCentroide[i] = geoUtils::computeCentroid(raw.cellVertexesIndex[i]);
+    }
+
+    // Faces
+
+    // Nodes
+
+
 }
 
 // ------------------------------
 
-void HostMeshBuilder::compute3DGeometry(HostMesh& mesh, const RawMesh& raw){
+void HostMeshBuilder::compute3DGeometry(HostMesh& mesh, const RawMeshConnectivity& raw){
     throw std::runtime_error("Les maillages en 3D ne sont pas encore supporté");
 }
