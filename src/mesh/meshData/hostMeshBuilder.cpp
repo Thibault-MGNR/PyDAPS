@@ -43,7 +43,6 @@ void HostMeshBuilder::buildConnectivity(HostMesh& mesh, const RawMeshConnectivit
     for (unsigned int cellId = 0; cellId < mesh.nCells; cellId++){
         auto facesOfCell = raw.cellFacesIndex[cellId];
         for (unsigned int faceId : facesOfCell){
-            std::cout << faceId << " --> " << mesh.faceCellOwner.size() << std::endl;
             if (mesh.faceCellOwner[faceId] == _UINT_MAX){
                 mesh.faceCellOwner[faceId] = cellId;
             } else {

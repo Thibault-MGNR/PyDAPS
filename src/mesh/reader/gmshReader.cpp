@@ -125,6 +125,8 @@ void GmshReader::read(const std::string& filename, RawMeshConnectivity& mesh){
     mesh.nEdges = mesh.edgeVertexesIndex.size();
     mesh.nVertexes = mesh.vertexPosition.size();
 
+    computeInverseConnectivity(mesh);
+
     gmsh::finalize();
 }
 
@@ -361,10 +363,6 @@ unsigned int GmshReader::getCellIndex(std::size_t GmshCellIndex){
 
     extract2DElementsMeshConnectivity(mesh, tags, nodes, edges);
 }
-
-// ------------------------------
-
-// ------------------------------
 
 // ------------------------------
 

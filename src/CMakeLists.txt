@@ -11,11 +11,12 @@ find_package(CUDAToolkit REQUIRED)
 
 set(SOURCES
     app/main.cpp
-    # mesh/graph/meshGraph.cpp
     mesh/reader/meshReader.cpp
     mesh/reader/gmshReader.cpp
     cuda/kernels.cu
     mesh/meshData/hostMeshBuilder.cpp
+    mesh/meshData/hostMeshConnectivityBuilder.cpp
+    mesh/meshData/deviceMeshConnectivityBuilder.cpp
 )
 
 # Si la cible n'existe pas, on la crée à la main

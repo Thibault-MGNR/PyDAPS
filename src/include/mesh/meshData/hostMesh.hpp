@@ -3,6 +3,8 @@
 #include "type_defs.hpp"
 #include "mesh/reader/meshReader.hpp"
 
+#include "math/sparseMatrixCSR.hpp"
+
 #include <vector>
 #include <array>
 

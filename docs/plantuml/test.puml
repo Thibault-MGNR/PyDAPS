@@ -2,6 +2,11 @@
 
 allowmixing
 
+skinparam class {
+  BackgroundColor<<struct>> #FFEEBB
+  BorderColor<<struct>> #CC8800
+}
+
 ' ── Sources ──────────────────────────────────
 
 file "gmsh_file.msh" as GmshFile
@@ -9,6 +14,14 @@ file "gmsh_file.msh" as GmshFile
 ' ── Structures ───────────────────────────────
 
 class RawMeshConnectivity <<struct>> {
+
+}
+
+class HostMeshConnectivity <<struct>> {
+
+}
+
+class DeviceMeshConnectivity <<struct>> {
 
 }
 
@@ -42,21 +55,34 @@ class DeviceMeshGeometryCalculator {
     
 }
 
+interface GeometryBuilder {
+
+}
+
+interface MeshConnectivityBuilder{
+
+}
+
 ' ── Relations ────────────────────────────────
 
 GmshReader .left.> GmshFile : reads
-GmshReader ..> RawMeshConnectivity : <<create>> / updates
+GmshReader .down.> RawMeshConnectivity : builds
+
 MeshReader <|-- GmshReader
 
 GeometryBuilder <|-up- HostMeshGeometryCalculator
-GeometryBuilder <|-up- DeviceMeshGeometryCalculator
+GeometryBuilder <|-down- DeviceMeshGeometryCalculator
 
-HostMeshGeometryCalculator ..> HostMeshGeometry : initializes & builds
-DeviceMeshGeometryCalculator ..> DeviceMeshGeometry : initializes & builds
+HostMeshGeometryCalculator .right.> HostMeshGeometry : builds
+DeviceMeshGeometryCalculator .right.> DeviceMeshGeometry : builds
 
-HostMeshGeometryCalculator .right.> RawMeshConnectivity : reads
-DeviceMeshGeometryCalculator .left.> RawMeshConnectivity : reads
+MeshConnectivityBuilder <|-up- HostMeshConnectivity
+MeshConnectivityBuilder <|-down- DeviceMeshConnectivity
+
+MeshConnectivityBuilder .left.> RawMeshConnectivity : reads
 
 
+HostMeshConnectivity <.right.  HostMeshGeometryCalculator : reads
+DeviceMeshConnectivity <.right.  DeviceMeshGeometryCalculator : reads
 
 @enduml
