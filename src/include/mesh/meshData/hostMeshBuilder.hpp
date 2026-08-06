@@ -1,7 +1,7 @@
 #pragma once
 
 #include "mesh/meshData/hostMesh.hpp"
-#include "mesh/reader/meshReader.hpp"
+#include "mesh/meshData/rawMeshConnectivity.hpp"
 
 class HostMeshBuilder {
     public:

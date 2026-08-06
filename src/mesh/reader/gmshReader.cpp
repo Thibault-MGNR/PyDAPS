@@ -74,16 +74,16 @@ void GmshReader::read(const std::string& filename, RawMeshConnectivity& mesh){
     std::vector<std::vector<PyDAPS::Index>> elementTags, elementNodeTags;
 
     gmsh::model::mesh::getElements(elementTypes, _elementTags, _elementNodeTags, -1, -1);
-    
+
     elementTags.reserve(_elementTags.size());
     elementNodeTags.reserve(_elementNodeTags.size());
 
-    for(int i = 0; i < elementTags.size(); i++){
+    for(std::size_t i = 0; i < _elementTags.size(); i++){
         elementTags.push_back(PyDAPS::convert_gmsh_tags(_elementTags[i]));
     }
 
-    for(int i = 0; i < elementNodeTags.size(); i++){
-        elementTags.push_back(PyDAPS::convert_gmsh_tags(_elementNodeTags[i]));
+    for(std::size_t i = 0; i < _elementNodeTags.size(); i++){
+        elementNodeTags.push_back(PyDAPS::convert_gmsh_tags(_elementNodeTags[i]));
     }
 
     // Boucle sur les différents type d'éléments présents dans le maillage
@@ -92,19 +92,18 @@ void GmshReader::read(const std::string& filename, RawMeshConnectivity& mesh){
         const auto &tags = elementTags[i];
         const auto &nodes = elementNodeTags[i];
 
+        std::cout << "taille au paravant: " << tags.size() << std::endl;
+
         switch (static_cast<GmshElementType>(type)){
             case GmshElementType::LINE_2N:
-                /* code */
                 std::cout << "LINE_2N" << std::endl;
                 break;
             
             case GmshElementType::TRIANGLE_3N:
-                /* code */
                 handleTriangles(mesh, tags, nodes);
                 break;
             
             case GmshElementType::QUADRANGLE_4N:
-                /* code */
                 std::cout << "QUADRANGLE_4N" << std::endl;
                 break;
             
@@ -113,22 +112,18 @@ void GmshReader::read(const std::string& filename, RawMeshConnectivity& mesh){
                 break;
 
             case GmshElementType::HEXAHEDRON_8N:
-                /* code */
                 std::cout << "HEXAHEDRON_8N" << std::endl;
                 break;
 
             case GmshElementType::PRISM_6N:
-                /* code */
                 std::cout << "PRISM_6N" << std::endl;
                 break;
 
             case GmshElementType::PYRAMID_5N:
-                /* code */
                 std::cout << "PYRAMID_5N" << std::endl;
                 break;
 
             case GmshElementType::POINT_1N:
-                /* code */
                 std::cout << "POINT_1N" << std::endl;
                 break;
             
@@ -283,7 +278,9 @@ void GmshReader::extract2DElementsMeshConnectivity(
     // Loop over each elements
     for (PyDAPS::Index e = 0; e < tags.size(); e++) {
         PyDAPS::Index gmshCellIndex = tags[e];
+
         PyDAPS::Index cellIndex = getCellIndex(gmshCellIndex);
+
         int nodePadding = e * nodesPerElement;
 
         // fill cellVertices with corresponding nodes indexes
@@ -303,8 +300,6 @@ void GmshReader::extract2DElementsMeshConnectivity(
             addUniqueRelation(mesh.cellFacesIndex, cellIndex, faceIndex);
         }
     }
-
-
 }
 
 // ------------------------------

@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 
+set(CMAKE_BUILD_TYPE Debug)
+
 # Nom du projet et langage
 project(FvmCudaExplorer LANGUAGES CXX CUDA)
 
@@ -12,6 +14,8 @@ set(CMAKE_CUDA_ARCHITECTURES 75 80 86)
 
 # Configuration de clangd
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 
 # Active les warnings par défaut
 # if (MSVC)

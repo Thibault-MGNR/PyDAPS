@@ -1,10 +1,5 @@
 #include "mesh/meshData/hostMeshBuilder.hpp"
 
-#include <iostream>
-#include <limits>
-
-#include "math/geoUtils.hpp"
-
 void HostMeshBuilder::allocateMemory(HostMesh& mesh, const RawMeshConnectivity& raw){
     mesh.nCells = raw.nCells;
     mesh.nFaces = raw.nFaces;

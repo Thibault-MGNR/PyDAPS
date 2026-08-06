@@ -14,15 +14,9 @@ int main(){
     
     RawMeshConnectivity mesh;
 
-    std::cout << "ok 0" << std::endl;
-
     reader.read("../src/app/meshs/maillage/barwith4holes.msh", mesh);
 
-    std::cout << "ok 1" << std::endl;
-
     HostMesh hostMesh = HostMeshBuilder::buildFromRaw(mesh);
-
-    std::cout << "ok 2" << std::endl;
 
     std::cout << "Dimension: " << static_cast<PyDAPS::Index>(mesh.dimension) << std::endl;
     std::cout << "Vertices: " << mesh.nVertexes << std::endl;
@@ -37,18 +31,18 @@ int main(){
     runCudaTask(data, result); // Appel au wrapper
     std::cout << "Terminé. data[0]: " << data[0] << " | Résultat[0]: " << result[0] << std::endl;
 
-    // SparseMatrixCSR<std::size_t> mat;
+    SparseMatrixCSR<std::size_t> mat;
 
-    // std::vector<std::vector<PyDAPS::Index>> mat_vec = {
-    //     {0, 1, 2, 3, 4},
-    //     {5, 6},
-    //     {7},
-    //     {8, 9, 10, 11, 12, 13, 14, 15}
-    // };
+    std::vector<std::vector<PyDAPS::Index>> mat_vec = {
+        {0, 1, 2, 3, 4},
+        {5, 6},
+        {7},
+        {8, 9, 10, 11, 12, 13, 14, 15}
+    };
 
-    // mat.compressFromAdjacency(mat_vec);
+    mat.compressFromAdjacency(mat_vec);
 
-    // mat.print();
+    mat.print();
 
     return 0;
 }

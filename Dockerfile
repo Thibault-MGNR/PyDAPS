@@ -8,7 +8,8 @@ WORKDIR /app
 RUN apt-get update && \
     apt-get install -y build-essential \
     cmake \
-    git
+    git \
+    gdb
 
 RUN git clone https://gitlab.onelab.info/gmsh/gmsh.git /tmp/gmsh && \
     cd /tmp/gmsh && \
@@ -31,5 +32,5 @@ ENV CMAKE_PREFIX_PATH="/usr/local"
 
 # ENV Gmsh_DIR=/usr/local/share/gmsh
 
-# Image creation: docker build -t fvm_gpu_explore:0.0.1 .
-# Container creation: docker run --gpus all -it --name fvm_gpu_dev_v0.0.4 --mount type=bind,src=/prj/fv_cuda_explorer,dst=/app fvm_gpu_explore:0.0.1
+# Image creation: docker build -t fvm_gpu_explore:0.0.2 .
+# Container creation: docker run --gpus all -it --name fvm_gpu_dev_v0.0.4 --mount type=bind,src=/prj/fv_cuda_explorer,dst=/app fvm_gpu_explore:0.0.2
