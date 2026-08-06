@@ -6,6 +6,12 @@
     using Real = float;
 #endif
 
+// Python-Driven Accelerated Physical Solver
+namespace PyDAPS
+{
+    using Index = unsigned int;
+}
+
 struct Vec3
 {
     Real x, y, z;

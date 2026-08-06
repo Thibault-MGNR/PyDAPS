@@ -6,22 +6,22 @@
 #include "math/sparseMatrixCSR.hpp"
 
 struct HostMeshConnectivity{
-    unsigned int nCells = 0;
-    unsigned int nFaces = 0;
-    unsigned int nEdges = 0;
-    unsigned int nVertexes = 0;
+    PyDAPS::Index nCells = 0;
+    PyDAPS::Index nFaces = 0;
+    PyDAPS::Index nEdges = 0;
+    PyDAPS::Index nVertexes = 0;
     MeshDimension dimension;
 
     std::vector<Vec3> vertexPosition;
-    std::vector<std::array<unsigned int, 2>> edgeVertexesIndex;
-    SparseMatrixCSR<unsigned int> faceEdgesIndex;
-    SparseMatrixCSR<unsigned int> cellFacesIndex;
-    SparseMatrixCSR<std::size_t> faceVertexesIndex;
-    SparseMatrixCSR<std::size_t> cellVertexesIndex;
+    std::vector<std::array<PyDAPS::Index, 2>> edgeVertexesIndex;
+    SparseMatrixCSR<PyDAPS::Index> faceEdgesIndex;
+    SparseMatrixCSR<PyDAPS::Index> cellFacesIndex;
+    SparseMatrixCSR<PyDAPS::Index> faceVertexesIndex;
+    SparseMatrixCSR<PyDAPS::Index> cellVertexesIndex;
 
-    SparseMatrixCSR<std::size_t> vertexEdgesIndex;
-    SparseMatrixCSR<std::size_t> edgeFacesIndex;
-    SparseMatrixCSR<std::size_t> faceCellsIndex;
-    SparseMatrixCSR<std::size_t> vertexFacesIndex;
-    SparseMatrixCSR<std::size_t>  vertexCellsIndex;
+    SparseMatrixCSR<PyDAPS::Index> vertexEdgesIndex;
+    SparseMatrixCSR<PyDAPS::Index> edgeFacesIndex;
+    SparseMatrixCSR<PyDAPS::Index> faceCellsIndex;
+    SparseMatrixCSR<PyDAPS::Index> vertexFacesIndex;
+    SparseMatrixCSR<PyDAPS::Index>  vertexCellsIndex;
 };

@@ -10,6 +10,9 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CUDA_STANDARD 17)
 set(CMAKE_CUDA_ARCHITECTURES 75 80 86)
 
+# Configuration de clangd
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 # Active les warnings par défaut
 # if (MSVC)
 #     add_compile_options(/W4 /permissive-)

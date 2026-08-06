@@ -1,10 +1,12 @@
 #include "mesh/reader/gmshReader.hpp"
+#include "mesh/reader/gmshUtils.hpp"
+#include "type_defs.hpp"
 
+#include <exception>
 #include <iostream>
 #include <spdlog/spdlog.h>
 #include <gmsh.h>
 #include <algorithm>
-#include <array>
 
 enum class GmshElementType : int
 {
@@ -27,18 +29,21 @@ GmshReader::GmshReader(){
 // ------------------------------
 
 void GmshReader::handleNodes(RawMeshConnectivity& mesh){
-    std::vector<std::size_t> nodeTags;
+    std::vector<std::size_t> _nodeTags;
+    std::vector<PyDAPS::Index> nodeTags;
     std::vector<double> nodeCoords;
     std::vector<double> parametricCoords;
-    gmsh::model::mesh::getNodes(nodeTags, nodeCoords, parametricCoords);
+    gmsh::model::mesh::getNodes(_nodeTags, nodeCoords, parametricCoords);
 
-    for(std::size_t i = 0; i < nodeTags.size(); i++){
+    nodeTags = PyDAPS::convert_gmsh_tags(_nodeTags);
+
+    for(PyDAPS::Index i = 0; i < nodeTags.size(); i++){
         this->gmshToSolverVertexIndex[nodeTags[i]] = i;
         this->solverToGmshVertexIndex[i] = nodeTags[i];
     }
 
     mesh.vertexPosition.resize(nodeTags.size());
-    for (std::size_t i = 0; i < nodeTags.size(); i++){
+    for (PyDAPS::Index i = 0; i < nodeTags.size(); i++){
         mesh.vertexPosition[i].x = nodeCoords[i*3];
         mesh.vertexPosition[i].y = nodeCoords[i*3 + 1];
         mesh.vertexPosition[i].z = nodeCoords[i*3 + 2];
@@ -52,8 +57,8 @@ void GmshReader::read(const std::string& filename, RawMeshConnectivity& mesh){
 
     try {
         gmsh::open(filename);
-    } catch (...){
-        std::cerr << "Impossible d'ouvrir le fichier " << filename << std::endl;
+    } catch (std::exception& e){
+        std::cerr << "Impossible d'ouvrir le fichier " << filename << "raison : " << e.what() << std::endl;
     }
 
     mesh.dimension = static_cast<MeshDimension>(gmsh::model::getDimension());
@@ -65,12 +70,24 @@ void GmshReader::read(const std::string& filename, RawMeshConnectivity& mesh){
     // ------------ Elements ------------
 
     std::vector<int> elementTypes;
-    std::vector<std::vector<std::size_t>> elementTags, elementNodeTags;
+    std::vector<std::vector<std::size_t>> _elementTags, _elementNodeTags;
+    std::vector<std::vector<PyDAPS::Index>> elementTags, elementNodeTags;
 
-    gmsh::model::mesh::getElements(elementTypes, elementTags, elementNodeTags, -1, -1);
+    gmsh::model::mesh::getElements(elementTypes, _elementTags, _elementNodeTags, -1, -1);
+    
+    elementTags.reserve(_elementTags.size());
+    elementNodeTags.reserve(_elementNodeTags.size());
+
+    for(int i = 0; i < elementTags.size(); i++){
+        elementTags.push_back(PyDAPS::convert_gmsh_tags(_elementTags[i]));
+    }
+
+    for(int i = 0; i < elementNodeTags.size(); i++){
+        elementTags.push_back(PyDAPS::convert_gmsh_tags(_elementNodeTags[i]));
+    }
 
     // Boucle sur les différents type d'éléments présents dans le maillage
-    for (std::size_t i = 0; i < elementTypes.size(); i++){
+    for (PyDAPS::Index i = 0; i < elementTypes.size(); i++){
         int type = elementTypes[i];
         const auto &tags = elementTags[i];
         const auto &nodes = elementNodeTags[i];
@@ -133,7 +150,7 @@ void GmshReader::read(const std::string& filename, RawMeshConnectivity& mesh){
 // ------------------------------
 
 // Associe les index uniques des nœuds (vertices) à une face donnée
-void GmshReader::setFaceVertices(RawMeshConnectivity& mesh, unsigned int faceIndex, const std::vector<std::size_t>& faceVertices) {
+void GmshReader::setFaceVertices(RawMeshConnectivity& mesh, PyDAPS::Index faceIndex, const std::vector<PyDAPS::Index>& faceVertices) {
     if (mesh.faceVertexesIndex.size() <= faceIndex) {
         mesh.faceVertexesIndex.resize(faceIndex + 1);
     }
@@ -148,7 +165,7 @@ void GmshReader::setFaceVertices(RawMeshConnectivity& mesh, unsigned int faceInd
 // ------------------------------
 
 // Associe les index uniques des nœuds (vertices) à une cellule donnée
-void GmshReader::setCellVertices(RawMeshConnectivity& mesh, unsigned int cellIndex, const std::vector<std::size_t>& cellVertices) {
+void GmshReader::setCellVertices(RawMeshConnectivity& mesh, PyDAPS::Index cellIndex, const std::vector<PyDAPS::Index>& cellVertices) {
     if (mesh.cellVertexesIndex.size() <= cellIndex) {
         mesh.cellVertexesIndex.resize(cellIndex + 1);
     }
@@ -162,8 +179,8 @@ void GmshReader::setCellVertices(RawMeshConnectivity& mesh, unsigned int cellInd
 // ------------------------------
 
 // Calcule le nombre de noeuds par élément en trouvant l'index maximum + 1
-std::size_t GmshReader::calculateNodesPerElement(const std::vector<std::vector<std::size_t>>& subElements) const {
-    std::size_t nodesPerElement = 0;
+PyDAPS::Index GmshReader::calculateNodesPerElement(const std::vector<std::vector<PyDAPS::Index>>& subElements) const {
+    PyDAPS::Index nodesPerElement = 0;
     for (const auto& subEl : subElements) {
         auto it = std::max_element(subEl.begin(), subEl.end());
         if (it != subEl.end() && *it > nodesPerElement) {
@@ -176,7 +193,7 @@ std::size_t GmshReader::calculateNodesPerElement(const std::vector<std::vector<s
 // ------------------------------
 
 // Ajoute un sous-index à un index principal uniquement s'il n'existe pas déjà
-void GmshReader::addUniqueRelation(std::vector<std::vector<unsigned int>>& indexMap, unsigned int parentIndex, unsigned int childIndex) {
+void GmshReader::addUniqueRelation(std::vector<std::vector<PyDAPS::Index>>& indexMap, PyDAPS::Index parentIndex, PyDAPS::Index childIndex) {
     if (indexMap.size() <= parentIndex) {
         indexMap.resize(parentIndex + 1);
     }
@@ -190,50 +207,50 @@ void GmshReader::addUniqueRelation(std::vector<std::vector<unsigned int>>& index
 
 void GmshReader::extract3DElementsMeshConnectivity(
     RawMeshConnectivity& mesh, 
-    const std::vector<std::size_t>& tags, 
-    const std::vector<std::size_t>& nodes,
-    const std::vector<std::vector<std::size_t>>& faces,
-    const std::vector<std::vector<std::vector<std::size_t>>>& edges)
+    const std::vector<PyDAPS::Index>& tags, 
+    const std::vector<PyDAPS::Index>& nodes,
+    const std::vector<std::vector<PyDAPS::Index>>& faces,
+    const std::vector<std::vector<std::vector<PyDAPS::Index>>>& edges)
     
 {
     mesh.nCells += tags.size();
-    std::size_t nodesPerElement = calculateNodesPerElement(faces);
+    PyDAPS::Index nodesPerElement = calculateNodesPerElement(faces);
 
     // Pré-allocation pour optimiser les performances
-    std::vector<std::size_t> face(faces[0].size(), 0);
-    std::vector<std::size_t> edge(2, 0);
-    std::vector<std::size_t> cellVertices(nodesPerElement, 0);
+    std::vector<PyDAPS::Index> face(faces[0].size(), 0);
+    std::vector<PyDAPS::Index> edge(2, 0);
+    std::vector<PyDAPS::Index> cellVertices(nodesPerElement, 0);
 
-    for (std::size_t e = 0; e < tags.size(); e++) {
-        unsigned int gmshCellIndex = tags[e];
-        unsigned int cellIndex = getCellIndex(gmshCellIndex);
+    for (PyDAPS::Index e = 0; e < tags.size(); e++) {
+        PyDAPS::Index gmshCellIndex = tags[e];
+        PyDAPS::Index cellIndex = getCellIndex(gmshCellIndex);
         int nodePadding = e * nodesPerElement;
 
-        for (std::size_t i = 0; i < nodesPerElement; i++) {
+        for (PyDAPS::Index i = 0; i < nodesPerElement; i++) {
             cellVertices[i] = gmshToSolverVertexIndex[nodes[nodePadding + i]];
         }
         setCellVertices(mesh, cellIndex, cellVertices);
 
-        for (std::size_t f = 0; f < faces.size(); f++) {
+        for (PyDAPS::Index f = 0; f < faces.size(); f++) {
             
             // 1. Traitement des faces
-            for (std::size_t j = 0; j < faces[0].size(); j++) {
+            for (PyDAPS::Index j = 0; j < faces[0].size(); j++) {
                 face[j] = gmshToSolverVertexIndex[nodes[nodePadding + faces[f][j]]];
             }
             
-            unsigned int faceIndex = getFaceIndex(face);
+            PyDAPS::Index faceIndex = getFaceIndex(face);
             setFaceVertices(mesh, faceIndex, face);
             addUniqueRelation(mesh.cellFacesIndex, cellIndex, faceIndex);
 
             // 2. Traitement des arêtes liées à la face
-            for (std::size_t ed = 0; ed < edges[0].size(); ed++) {
+            for (PyDAPS::Index ed = 0; ed < edges[0].size(); ed++) {
                 edge[0] = gmshToSolverVertexIndex[nodes[nodePadding + edges[f][ed][0]]];
                 edge[1] = gmshToSolverVertexIndex[nodes[nodePadding + edges[f][ed][1]]];
                 
-                unsigned int edgeIndex = getEdgeIndex(edge);
+                PyDAPS::Index edgeIndex = getEdgeIndex(edge);
                 
                 // Enregistre l'arête dans la face si elle n'y est pas
-                std::size_t currentEdgesCount = mesh.faceEdgesIndex.size() > faceIndex ? mesh.faceEdgesIndex[faceIndex].size() : 0;
+                PyDAPS::Index currentEdgesCount = mesh.faceEdgesIndex.size() > faceIndex ? mesh.faceEdgesIndex[faceIndex].size() : 0;
                 addUniqueRelation(mesh.faceEdgesIndex, faceIndex, edgeIndex);
                 
                 // Si la taille a augmenté, c'est que l'arête a été ajoutée. On initialise donc ses sommets.
@@ -253,35 +270,35 @@ void GmshReader::extract3DElementsMeshConnectivity(
 
 void GmshReader::extract2DElementsMeshConnectivity(
     RawMeshConnectivity& mesh, 
-    const std::vector<std::size_t>& tags, 
-    const std::vector<std::size_t>& nodes,
-    const std::vector<std::vector<std::size_t>>& edges)
+    const std::vector<PyDAPS::Index>& tags, 
+    const std::vector<PyDAPS::Index>& nodes,
+    const std::vector<std::vector<PyDAPS::Index>>& edges)
 {
     mesh.nCells += tags.size();
-    std::size_t nodesPerElement = edges.size();
+    PyDAPS::Index nodesPerElement = edges.size();
 
-    std::vector<std::size_t> face(2, 0); /// corresponds to an edge of the mesh
-    std::vector<std::size_t> cellVertices(nodesPerElement, 0);
+    std::vector<PyDAPS::Index> face(2, 0); /// corresponds to an edge of the mesh
+    std::vector<PyDAPS::Index> cellVertices(nodesPerElement, 0);
 
     // Loop over each elements
-    for (std::size_t e = 0; e < tags.size(); e++) {
-        unsigned int gmshCellIndex = tags[e];
-        unsigned int cellIndex = getCellIndex(gmshCellIndex);
+    for (PyDAPS::Index e = 0; e < tags.size(); e++) {
+        PyDAPS::Index gmshCellIndex = tags[e];
+        PyDAPS::Index cellIndex = getCellIndex(gmshCellIndex);
         int nodePadding = e * nodesPerElement;
 
         // fill cellVertices with corresponding nodes indexes
-        for (std::size_t i = 0; i < nodesPerElement; i++) {
+        for (PyDAPS::Index i = 0; i < nodesPerElement; i++) {
             cellVertices[i] = gmshToSolverVertexIndex[nodes[nodePadding + i]];
         }
 
         setCellVertices(mesh, cellIndex, cellVertices);
 
-        for (std::size_t f = 0; f < edges.size(); f++) {
+        for (PyDAPS::Index f = 0; f < edges.size(); f++) {
             // En 2D, les "faces" bounding la cellule sont des arêtes (2 noeuds)
             face[0] = gmshToSolverVertexIndex[nodes[nodePadding + edges[f][0]]];
             face[1] = gmshToSolverVertexIndex[nodes[nodePadding + edges[f][1]]];
 
-            unsigned int faceIndex = getFaceIndex(face);
+            PyDAPS::Index faceIndex = getFaceIndex(face);
             setFaceVertices(mesh, faceIndex, face);
             addUniqueRelation(mesh.cellFacesIndex, cellIndex, faceIndex);
         }
@@ -292,15 +309,15 @@ void GmshReader::extract2DElementsMeshConnectivity(
 
 // ------------------------------
 
-void GmshReader::handleTetrahedron(RawMeshConnectivity& mesh, const std::vector<std::size_t>& tags, const std::vector<std::size_t>& nodes){
-    std::vector<std::vector<std::size_t>> faces = {{
+void GmshReader::handleTetrahedron(RawMeshConnectivity& mesh, const std::vector<PyDAPS::Index>& tags, const std::vector<PyDAPS::Index>& nodes){
+    std::vector<std::vector<PyDAPS::Index>> faces = {{
         {{0, 2, 3}},
         {{2, 1, 3}},
         {{0, 1, 3}},
         {{0, 2, 1}}
     }};
 
-    std::vector<std::vector<std::vector<std::size_t>>> edges = {{
+    std::vector<std::vector<std::vector<PyDAPS::Index>>> edges = {{
         {{{{0, 2}}, {{2, 3}}, {{3, 0}}}},
         {{{{2, 1}}, {{1, 3}}, {{3, 2}}}},
         {{{{0, 1}}, {{1, 3}}, {{3, 0}}}},
@@ -312,50 +329,50 @@ void GmshReader::handleTetrahedron(RawMeshConnectivity& mesh, const std::vector<
 
 // ------------------------------
 
-unsigned int GmshReader::getFaceIndex(const std::vector<std::size_t>& face){
-    std::vector<std::size_t> canonicalFace = face;
+PyDAPS::Index GmshReader::getFaceIndex(const std::vector<PyDAPS::Index>& face){
+    std::vector<PyDAPS::Index> canonicalFace = face;
     std::sort(canonicalFace.begin(), canonicalFace.end());
 
     if(auto search = faceMap.find(canonicalFace); search != faceMap.end()){
         return faceMap[canonicalFace];
     }
 
-    unsigned int index = faceMap.size();
+    PyDAPS::Index index = faceMap.size();
     faceMap[canonicalFace] = index;
     return index;
 }
 
 // ------------------------------
 
-unsigned int GmshReader::getEdgeIndex(const std::vector<std::size_t>& edge){
-    std::vector<std::size_t> canonicalEdge = edge;
+PyDAPS::Index GmshReader::getEdgeIndex(const std::vector<PyDAPS::Index>& edge){
+    std::vector<PyDAPS::Index> canonicalEdge = edge;
     std::sort(canonicalEdge.begin(), canonicalEdge.end());
 
     if(auto search = edgeMap.find(canonicalEdge); search != edgeMap.end()){
         return edgeMap[canonicalEdge];
     }
 
-    unsigned int index = edgeMap.size();
+    PyDAPS::Index index = edgeMap.size();
     edgeMap[canonicalEdge] = index;
     return index;
 }
 
 // ------------------------------
 
-unsigned int GmshReader::getCellIndex(std::size_t GmshCellIndex){
+PyDAPS::Index GmshReader::getCellIndex(PyDAPS::Index GmshCellIndex){
     if(auto search = cellMap.find(GmshCellIndex); search != cellMap.end()){
         return cellMap[GmshCellIndex];
     }
 
-    unsigned int index = cellMap.size();
+    PyDAPS::Index index = cellMap.size();
     cellMap[GmshCellIndex] = index;
     return index;
 }
 
 // ------------------------------
 
- void GmshReader::handleTriangles(RawMeshConnectivity& mesh, const std::vector<std::size_t>& tags, const std::vector<std::size_t>& nodes){
-    std::vector<std::vector<std::size_t>> edges = {
+ void GmshReader::handleTriangles(RawMeshConnectivity& mesh, const std::vector<PyDAPS::Index>& tags, const std::vector<PyDAPS::Index>& nodes){
+    std::vector<std::vector<PyDAPS::Index>> edges = {
         {{0, 1}}, 
         {{1, 2}}, 
         {{2, 0}}

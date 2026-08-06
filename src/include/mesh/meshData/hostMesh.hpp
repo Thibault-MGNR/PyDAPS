@@ -23,17 +23,17 @@
  * =========================================================================================
  */
 struct HostMesh{
-    unsigned int nCells;
-    unsigned int nFaces;
-    unsigned int nEdges;
-    unsigned int nVertexes;
+    PyDAPS::Index nCells;
+    PyDAPS::Index nFaces;
+    PyDAPS::Index nEdges;
+    PyDAPS::Index nVertexes;
     MeshDimension dimension;
 
     // Raw data
     std::vector<Vec3> vertexPosition;
-    SparseMatrixCSR<unsigned int> faceEdgesIndex;
-    SparseMatrixCSR<unsigned int> cellFacesIndex;
-    std::vector<std::array<unsigned int, 2>> edgeVertexesIndex;
+    SparseMatrixCSR<PyDAPS::Index> faceEdgesIndex;
+    SparseMatrixCSR<PyDAPS::Index> cellFacesIndex;
+    std::vector<std::array<PyDAPS::Index, 2>> edgeVertexesIndex;
 
     // Cells data
     std::vector<Vec3> cellCentroide;
@@ -45,8 +45,8 @@ struct HostMesh{
     std::vector<Vec3> faceCentroide;
     std::vector<Vec3> faceTangent;  // Only use in 2D
     std::vector<Real> faceArea;
-    std::vector<unsigned int> faceCellOwner;
-    std::vector<unsigned int> faceCellNeighbor;
+    std::vector<PyDAPS::Index> faceCellOwner;
+    std::vector<PyDAPS::Index> faceCellNeighbor;
 
     // Edges data
     std::vector<Vec3> edgeNormal;
@@ -54,7 +54,7 @@ struct HostMesh{
     std::vector<Real> edgeLength;
 
     // Vertexes data
-    SparseMatrixCSR<unsigned int> vertexEdgeNeighbour;
-    SparseMatrixCSR<unsigned int> vertexFaceNeighbour;
-    SparseMatrixCSR<unsigned int> vertexCellNeighbour;
+    SparseMatrixCSR<PyDAPS::Index> vertexEdgeNeighbour;
+    SparseMatrixCSR<PyDAPS::Index> vertexFaceNeighbour;
+    SparseMatrixCSR<PyDAPS::Index> vertexCellNeighbour;
 };

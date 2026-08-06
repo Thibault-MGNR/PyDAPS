@@ -4,19 +4,19 @@ void MeshReader::computeInverseConnectivity(RawMeshConnectivity& mesh){
     // --- vertexEdgesIndex : pour chaque arête, ses 2 sommets pointent vers elle ---
     mesh.vertexEdgesIndex.assign(mesh.nVertexes, {});
     for (std::size_t e = 0; e < mesh.edgeVertexesIndex.size(); ++e)
-        for (unsigned int v : mesh.edgeVertexesIndex[e])
+        for (PyDAPS::Index v : mesh.edgeVertexesIndex[e])
             mesh.vertexEdgesIndex[v].push_back(e);
 
     // --- edgeFacesIndex : pour chaque face, ses arêtes pointent vers elle ---
     mesh.edgeFacesIndex.assign(mesh.nEdges, {});
     for (std::size_t f = 0; f < mesh.faceEdgesIndex.size(); ++f)
-        for (unsigned int e : mesh.faceEdgesIndex[f])
+        for (PyDAPS::Index e : mesh.faceEdgesIndex[f])
             mesh.edgeFacesIndex[e].push_back(f);
 
     // --- faceCellsIndex : pour chaque cellule, ses faces pointent vers elle ---
     mesh.faceCellsIndex.assign(mesh.nFaces, {});
     for (std::size_t c = 0; c < mesh.cellFacesIndex.size(); ++c)
-        for (unsigned int f : mesh.cellFacesIndex[c])
+        for (PyDAPS::Index f : mesh.cellFacesIndex[c])
             mesh.faceCellsIndex[f].push_back(c);
 
     // --- vertexFacesIndex : pour chaque face, ses sommets pointent vers elle ---

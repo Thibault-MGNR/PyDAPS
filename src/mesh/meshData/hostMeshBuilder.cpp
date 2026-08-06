@@ -22,8 +22,8 @@ void HostMeshBuilder::allocateMemory(HostMesh& mesh, const RawMeshConnectivity& 
     mesh.faceCentroide = std::vector<Vec3>(mesh.nFaces, Vec3{0.0, 0.0, 0.0});
     mesh.faceTangent = std::vector<Vec3>(mesh.nFaces, Vec3{0.0, 0.0, 0.0});
     mesh.faceArea = std::vector<Real>(mesh.nFaces, 0.0);
-    mesh.faceCellOwner = std::vector<unsigned int>(mesh.nFaces, _UINT_MAX);
-    mesh.faceCellNeighbor = std::vector<unsigned int>(mesh.nFaces, _UINT_MAX);
+    mesh.faceCellOwner = std::vector<PyDAPS::Index>(mesh.nFaces, _UINT_MAX);
+    mesh.faceCellNeighbor = std::vector<PyDAPS::Index>(mesh.nFaces, _UINT_MAX);
 
     mesh.edgeNormal = std::vector<Vec3>(mesh.nEdges, Vec3{0.0, 0.0, 0.0});
     mesh.edgeTangent = std::vector<Vec3>(mesh.nEdges, Vec3{0.0, 0.0, 0.0});
@@ -33,16 +33,16 @@ void HostMeshBuilder::allocateMemory(HostMesh& mesh, const RawMeshConnectivity& 
 // ------------------------------
 
 void HostMeshBuilder::buildCSRData(HostMesh& mesh, const RawMeshConnectivity& raw){
-    mesh.faceEdgesIndex.compressToCSR(raw.faceEdgesIndex);
-    mesh.cellFacesIndex.compressToCSR(raw.cellFacesIndex);
+    mesh.faceEdgesIndex.compressFromAdjacency(raw.faceEdgesIndex);
+    mesh.cellFacesIndex.compressFromAdjacency(raw.cellFacesIndex);
 }
 
 // ------------------------------
 
 void HostMeshBuilder::buildConnectivity(HostMesh& mesh, const RawMeshConnectivity& raw){
-    for (unsigned int cellId = 0; cellId < mesh.nCells; cellId++){
+    for (PyDAPS::Index cellId = 0; cellId < mesh.nCells; cellId++){
         auto facesOfCell = raw.cellFacesIndex[cellId];
-        for (unsigned int faceId : facesOfCell){
+        for (PyDAPS::Index faceId : facesOfCell){
             if (mesh.faceCellOwner[faceId] == _UINT_MAX){
                 mesh.faceCellOwner[faceId] = cellId;
             } else {

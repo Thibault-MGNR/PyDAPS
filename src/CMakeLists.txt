@@ -17,6 +17,7 @@ set(SOURCES
     mesh/meshData/hostMeshBuilder.cpp
     mesh/meshData/hostMeshConnectivityBuilder.cpp
     mesh/meshData/deviceMeshConnectivityBuilder.cpp
+    mesh/reader/gmshUtils.cpp
 )
 
 # Si la cible n'existe pas, on la crée à la main
