@@ -21,6 +21,7 @@
  * | Vertex     | Nœud spatial absolu         | Point (0D)          | Point (0D)           |
  * =========================================================================================
  */
+ 
 struct HostMesh{
     PyDAPS::Index nCells;
     PyDAPS::Index nFaces;

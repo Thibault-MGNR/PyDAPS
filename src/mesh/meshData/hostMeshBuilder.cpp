@@ -1,4 +1,10 @@
 #include "mesh/meshData/hostMeshBuilder.hpp"
+#include "math/geoUtils.hpp"
+#include "math/sparseMatrixCSR.hpp"
+#include "type_defs.hpp"
+#include <stdexcept>
+#include <string>
+#include <vector>
 
 void HostMeshBuilder::allocateMemory(HostMesh& mesh, const RawMeshConnectivity& raw){
     mesh.nCells = raw.nCells;
@@ -81,14 +87,50 @@ void HostMeshBuilder::compute1DGeometry(HostMesh& mesh, const RawMeshConnectivit
 
 void HostMeshBuilder::compute2DGeometry(HostMesh& mesh, const RawMeshConnectivity& raw){
     // Cells
+    std::vector<Vec3> vertexesPositions;
+    vertexesPositions.reserve(10);
     for(int i = 0; i < mesh.nCells; i++){
-        // mesh.cellCentroide[i] = geoUtils::computeCentroid(raw.cellVertexesIndex[i]);
+        vertexesPositions.clear();
+        for(int j = 0; j < raw.cellVertexesIndex[i].size(); j++){
+            vertexesPositions.push_back(raw.vertexPosition[raw.cellVertexesIndex[i][j]]);
+        }
+
+        mesh.cellCentroide[i] = geoUtils::computeCentroid(vertexesPositions);
+        mesh.cellVolume[i] = geoUtils::computeArea(vertexesPositions); // En 2D l'aire sert de volume
     }
 
     // Faces
 
-    // Nodes
+    for(int i = 0; i < mesh.nFaces; i++){
+        const Vec3 vertexAPosition = raw.vertexPosition[raw.faceVertexesIndex[i][0]];
+        const Vec3 vertexBPosition = raw.vertexPosition[raw.faceVertexesIndex[i][1]];
 
+        // En 2D l'aire de la face correspond à la longueur de l'arête
+        mesh.faceArea[i] = geoUtils::computeLength(std::array<Vec3, 2>{vertexAPosition, vertexBPosition});
+        mesh.faceCentroide[i] = geoUtils::computeCentroid(std::vector<Vec3>{vertexAPosition, vertexBPosition});
+        
+        mesh.faceTangent[i] = vertexBPosition - vertexAPosition;
+        mesh.faceTangent[i].x = mesh.faceTangent[i].x / mesh.faceArea[i];
+        mesh.faceTangent[i].y = mesh.faceTangent[i].y / mesh.faceArea[i];
+
+        if(mesh.faceCellOwner[i] == _UINT_MAX){
+            throw std::domain_error("La face " + std::to_string(i) + " n'a pas de cell d'appartenance");
+        }
+
+        if(mesh.faceCellNeighbor[i] == _UINT_MAX){
+            mesh.faceCellToCell[i] = mesh.faceCentroide[i] - mesh.cellCentroide[mesh.faceCellOwner[i]];
+        } else {
+            mesh.faceCellToCell[i] = mesh.cellCentroide[mesh.faceCellNeighbor[i]] - mesh.cellCentroide[mesh.faceCellOwner[i]];
+        }
+
+        mesh.faceNormal[i].x = -mesh.faceTangent[i].y;
+        mesh.faceNormal[i].y = mesh.faceTangent[i].x;
+        if(mesh.faceNormal[i].dot(mesh.faceCellToCell[i]) < 0){
+            mesh.faceNormal[i] = -mesh.faceNormal[i];
+        }
+    }
+
+    // Nodes
 
 }
 

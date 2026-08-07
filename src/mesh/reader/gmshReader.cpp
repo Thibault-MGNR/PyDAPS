@@ -92,8 +92,6 @@ void GmshReader::read(const std::string& filename, RawMeshConnectivity& mesh){
         const auto &tags = elementTags[i];
         const auto &nodes = elementNodeTags[i];
 
-        std::cout << "taille au paravant: " << tags.size() << std::endl;
-
         switch (static_cast<GmshElementType>(type)){
             case GmshElementType::LINE_2N:
                 std::cout << "LINE_2N" << std::endl;
