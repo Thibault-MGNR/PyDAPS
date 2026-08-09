@@ -11,11 +11,12 @@ find_package(CUDAToolkit REQUIRED)
 
 set(SOURCES
     app/main.cpp
-    mesh/reader/meshReader.cpp
     mesh/reader/gmshReader.cpp
-    cuda/kernels.cu
-    mesh/meshData/hostMeshBuilder.cpp
     mesh/reader/gmshUtils.cpp
+    mesh/meshData/hostMeshBuilder.cpp
+    mesh/reader/meshReader.cpp
+    cuda/deviceMeshBuilder.cu
+    cuda/kernels.cu
 )
 
 # Si la cible n'existe pas, on la crée à la main
@@ -33,6 +34,8 @@ add_executable(fvm_cuda ${SOURCES})
 target_include_directories(fvm_cuda PRIVATE
     ${CMAKE_SOURCE_DIR}/src/include
     ${CMAKE_SOURCE_DIR}/extern/spdlog/include
+    ${CMAKE_CUDA_TOOLKIT_INCLUDE_DIRECTORIES}
+    "/usr/local/cuda/include/cccl"
 )
 
 target_link_libraries(fvm_cuda 
