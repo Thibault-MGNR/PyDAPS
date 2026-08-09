@@ -15,8 +15,6 @@ set(SOURCES
     mesh/reader/gmshReader.cpp
     cuda/kernels.cu
     mesh/meshData/hostMeshBuilder.cpp
-    mesh/meshData/hostMeshConnectivityBuilder.cpp
-    mesh/meshData/deviceMeshConnectivityBuilder.cpp
     mesh/reader/gmshUtils.cpp
 )
 

@@ -1,5 +1,4 @@
 #include "cuda/kernels.hpp"
-#include <iostream>
 
 // Le Kernel GPU (Device code)
 __global__ void myKernel(float* d_in, float* d_out, int n) {
