@@ -21,7 +21,7 @@
  * | Vertex     | Nœud spatial absolu         | Point (0D)          | Point (0D)           |
  * =========================================================================================
  */
- 
+
 struct HostMesh{
     PyDAPS::Index nCells;
     PyDAPS::Index nFaces;
@@ -45,6 +45,7 @@ struct HostMesh{
     std::vector<Vec3> faceCentroide;
     std::vector<Vec3> faceTangent;  // Only use in 2D
     std::vector<Real> faceArea;
+    std::vector<Real> faceOrthogonalDistance;
     std::vector<PyDAPS::Index> faceCellOwner;
     std::vector<PyDAPS::Index> faceCellNeighbor;
 

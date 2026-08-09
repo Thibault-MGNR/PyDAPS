@@ -25,6 +25,7 @@ void HostMeshBuilder::allocateMemory(HostMesh& mesh, const RawMeshConnectivity& 
     mesh.faceArea = std::vector<Real>(mesh.nFaces, 0.0);
     mesh.faceCellOwner = std::vector<PyDAPS::Index>(mesh.nFaces, _UINT_MAX);
     mesh.faceCellNeighbor = std::vector<PyDAPS::Index>(mesh.nFaces, _UINT_MAX);
+    mesh.faceOrthogonalDistance = std::vector<Real>(mesh.nFaces, 0.0);
 
     mesh.edgeNormal = std::vector<Vec3>(mesh.nEdges, Vec3{0.0, 0.0, 0.0});
     mesh.edgeTangent = std::vector<Vec3>(mesh.nEdges, Vec3{0.0, 0.0, 0.0});
@@ -128,10 +129,13 @@ void HostMeshBuilder::compute2DGeometry(HostMesh& mesh, const RawMeshConnectivit
         if(mesh.faceNormal[i].dot(mesh.faceCellToCell[i]) < 0){
             mesh.faceNormal[i] = -mesh.faceNormal[i];
         }
+
+        mesh.faceOrthogonalDistance[i] = mesh.faceNormal[i].dot(mesh.faceCellToCell[i]);
     }
 
     // Nodes
-
+    mesh.vertexCellNeighbour.compressFromDense(raw.vertexCellsIndex);
+    mesh.vertexFaceNeighbour.compressFromDense(raw.vertexFacesIndex);
 }
 
 // ------------------------------

@@ -24,7 +24,8 @@ inline Real computeArea(std::vector<Vec3> nodesPosition){
 // ------------------------------
 
 inline Real computeLength(std::array<Vec3, 2> nodesPosition){
-    return std::sqrt(nodesPosition[0].dot(nodesPosition[1]));
+    Vec3 deltaVec = nodesPosition[1] - nodesPosition[0];
+    return std::sqrt(deltaVec.dot(deltaVec));
 }
 
 // ------------------------------
