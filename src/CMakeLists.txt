@@ -15,7 +15,7 @@ set(SOURCES
     mesh/reader/gmshUtils.cpp
     mesh/meshData/hostMeshBuilder.cpp
     mesh/reader/meshReader.cpp
-    cuda/deviceMeshBuilder.cu
+    mesh/meshData/deviceMeshBuilder.cu
     cuda/kernels.cu
 )
 

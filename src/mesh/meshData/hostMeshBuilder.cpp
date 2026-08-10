@@ -81,7 +81,7 @@ void HostMeshBuilder::computeGeometry(HostMesh& mesh, const RawMeshConnectivity&
 // ------------------------------
 
 void HostMeshBuilder::compute1DGeometry(HostMesh& mesh, const RawMeshConnectivity& raw){
-    throw std::runtime_error("Les maillages en 1D ne sont pas encore supporté");
+    throw std::runtime_error("Les maillages 1D ne sont pas encore supporté sur CPU");
 }
 
 // ------------------------------
@@ -141,5 +141,5 @@ void HostMeshBuilder::compute2DGeometry(HostMesh& mesh, const RawMeshConnectivit
 // ------------------------------
 
 void HostMeshBuilder::compute3DGeometry(HostMesh& mesh, const RawMeshConnectivity& raw){
-    throw std::runtime_error("Les maillages en 3D ne sont pas encore supporté");
+    throw std::runtime_error("Les maillages 3D ne sont pas encore supporté CPU");
 }

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "cuda/deviceMesh.cuh"
+#include "mesh/meshData/deviceMesh.cuh"
 #include "mesh/meshData/rawMeshConnectivity.hpp"
 
 

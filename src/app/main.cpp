@@ -3,7 +3,7 @@
 #include <spdlog/spdlog.h>
 
 
-#include "cuda/deviceMesh.cuh"
+#include "mesh/meshData/deviceMesh.cuh"
 #include "mesh/meshData/deviceMeshBuilder.hpp"
 #include "mesh/meshData/hostMeshBuilder.hpp"
 #include "type_defs.hpp"

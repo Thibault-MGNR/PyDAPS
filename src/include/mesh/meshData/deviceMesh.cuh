@@ -1,7 +1,7 @@
 #pragma once
 
 #include "type_defs.hpp"
-#include "cuda/deviceScalar.cuh"
+#include "mesh/meshData/deviceScalar.cuh"
 #include <thrust/device_vector.h>
 
 template<typename T>
