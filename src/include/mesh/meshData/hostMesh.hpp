@@ -34,6 +34,7 @@ struct HostMesh{
     SparseMatrixCSR<PyDAPS::Index> faceEdgesIndex;
     SparseMatrixCSR<PyDAPS::Index> cellFacesIndex;
     std::vector<std::array<PyDAPS::Index, 2>> edgeVertexesIndex;
+    // add cellVertexesIndex
 
     // Cells data
     std::vector<Vec3> cellCentroide;

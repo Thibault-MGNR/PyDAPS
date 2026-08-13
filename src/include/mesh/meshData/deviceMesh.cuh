@@ -6,13 +6,13 @@
 
 template<typename T>
 struct CSRMatrixCu {
-    thrust::device_vector<int> row_ptr;
-    thrust::device_vector<int> col_ind;
+    thrust::device_vector<PyDAPS::Index> row_ptr;
+    thrust::device_vector<PyDAPS::Index> col_ind;
     thrust::device_vector<T> val;
 
-    DeviceScalar<int> num_rows;
-    DeviceScalar<int> num_cols;
-    DeviceScalar<int> nnz;
+    PyDAPS::Index num_rows;
+    PyDAPS::Index num_cols;
+    PyDAPS::Index nnz;
 };
 
 struct DeviceMesh{
@@ -30,6 +30,7 @@ struct DeviceMesh{
     thrust::device_vector<PyDAPS::Index> edgeVertexesIndexB;
     CSRMatrixCu<PyDAPS::Index> faceEdgesIndex;
     CSRMatrixCu<PyDAPS::Index> cellFacesIndex;
+    CSRMatrixCu<PyDAPS::Index> cellVertexesIndex;
 
     // Cells data
     thrust::device_vector<Real> cellCentroideX;

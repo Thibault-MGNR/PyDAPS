@@ -8,7 +8,7 @@
 #include <stdexcept>
 #include <vector>
 
-namespace geoUtils {
+namespace geoUtilsHost {
 
 inline Real computeArea(std::vector<Vec3> nodesPosition){
     if(nodesPosition.size() != 3){

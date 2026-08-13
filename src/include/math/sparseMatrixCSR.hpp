@@ -28,12 +28,42 @@ class SparseMatrixCSR {
             compressFromAdjacency(adjacency, fill_value);
         }
 
-        void compressFromDense(const std::vector<std::vector<T>>& denseMatrix) {
+        // void compressFromDense(const std::vector<std::vector<T>>& denseMatrix) {
 
+        //     _clear();
+        //     _rowPtr.push_back(0u);
+        //     PyDAPS::Index current_nnz = 0u;
+        //     _numRows = static_cast<PyDAPS::Index>(denseMatrix.size());
+
+        //     for (PyDAPS::Index i = 0; i < _numRows; ++i) {
+        //         const PyDAPS::Index row_size =
+        //             static_cast<PyDAPS::Index>(denseMatrix[i].size());
+
+        //         if (row_size > _numCols)
+        //             _numCols = row_size;
+
+        //         for (PyDAPS::Index j = 0; j < row_size; ++j) {
+        //             const T value = denseMatrix[i][j];
+        //             if (value != T{0}) {
+        //                 _values.push_back(value);
+        //                 _colIndices.push_back(j);
+        //                 ++current_nnz;
+        //             }
+        //         }
+        //         _rowPtr.push_back(current_nnz);
+        //     }
+        // }
+
+        void compressFromDense(const std::vector<std::vector<T>>& denseMatrix, T emptyValue = std::numeric_limits<T>::max()){
             _clear();
-            _rowPtr.push_back(0u);
-            PyDAPS::Index current_nnz = 0u;
+
             _numRows = static_cast<PyDAPS::Index>(denseMatrix.size());
+            _numCols = PyDAPS::Index{0};
+
+            _rowPtr.reserve(_numRows + 1);
+            _rowPtr.push_back(PyDAPS::Index{0});
+
+            PyDAPS::Index current_nnz = PyDAPS::Index{0};
 
             for (PyDAPS::Index i = 0; i < _numRows; ++i) {
                 const PyDAPS::Index row_size =
@@ -44,7 +74,7 @@ class SparseMatrixCSR {
 
                 for (PyDAPS::Index j = 0; j < row_size; ++j) {
                     const T value = denseMatrix[i][j];
-                    if (value != T{0}) {
+                    if (value != emptyValue) {   // <-- filtre configurable, plus fixé à 0
                         _values.push_back(value);
                         _colIndices.push_back(j);
                         ++current_nnz;

@@ -1,5 +1,5 @@
 #include "mesh/meshData/hostMeshBuilder.hpp"
-#include "math/geoUtils.hpp"
+#include "math/geoUtilsHost.hpp"
 #include "math/sparseMatrixCSR.hpp"
 #include "type_defs.hpp"
 #include <stdexcept>
@@ -96,8 +96,8 @@ void HostMeshBuilder::compute2DGeometry(HostMesh& mesh, const RawMeshConnectivit
             vertexesPositions.push_back(raw.vertexPosition[raw.cellVertexesIndex[i][j]]);
         }
 
-        mesh.cellCentroide[i] = geoUtils::computeCentroid(vertexesPositions);
-        mesh.cellVolume[i] = geoUtils::computeArea(vertexesPositions); // En 2D l'aire sert de volume
+        mesh.cellCentroide[i] = geoUtilsHost::computeCentroid(vertexesPositions);
+        mesh.cellVolume[i] = geoUtilsHost::computeArea(vertexesPositions); // En 2D l'aire sert de volume
     }
 
     // Faces
@@ -107,8 +107,8 @@ void HostMeshBuilder::compute2DGeometry(HostMesh& mesh, const RawMeshConnectivit
         const Vec3 vertexBPosition = raw.vertexPosition[raw.faceVertexesIndex[i][1]];
 
         // En 2D l'aire de la face correspond à la longueur de l'arête
-        mesh.faceArea[i] = geoUtils::computeLength(std::array<Vec3, 2>{vertexAPosition, vertexBPosition});
-        mesh.faceCentroide[i] = geoUtils::computeCentroid(std::vector<Vec3>{vertexAPosition, vertexBPosition});
+        mesh.faceArea[i] = geoUtilsHost::computeLength(std::array<Vec3, 2>{vertexAPosition, vertexBPosition});
+        mesh.faceCentroide[i] = geoUtilsHost::computeCentroid(std::vector<Vec3>{vertexAPosition, vertexBPosition});
         
         mesh.faceTangent[i] = vertexBPosition - vertexAPosition;
         mesh.faceTangent[i].x = mesh.faceTangent[i].x / mesh.faceArea[i];

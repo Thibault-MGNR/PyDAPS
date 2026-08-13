@@ -2,7 +2,6 @@
 #include <mesh/reader/gmshReader.hpp>
 #include <spdlog/spdlog.h>
 
-
 #include "mesh/meshData/deviceMesh.cuh"
 #include "mesh/meshData/deviceMeshBuilder.hpp"
 #include "mesh/meshData/hostMeshBuilder.hpp"

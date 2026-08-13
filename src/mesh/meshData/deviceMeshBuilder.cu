@@ -1,7 +1,89 @@
+#include "math/geoUtilsDevice.cuh"
 #include "math/sparseMatrixCSR.hpp"
 #include "mesh/meshData/deviceMeshBuilder.hpp"
 #include "type_defs.hpp"
+#include <cassert>
+#include <stdexcept>
 #include <vector>
+
+// ------------------------------
+
+__global__ void compute2DCellsData(
+    Real* vertexesPositionsX,
+    Real* vertexesPositionsY,
+    Real* vertexesPositionsZ,
+    Real* cellVolume,
+    Real* cellCentroideX,
+    Real* cellCentroideY,
+    Real* cellCentroideZ,
+    PyDAPS::Index* cellVertexesIndexRowPtr,
+    PyDAPS::Index* cellVertexesIndexColPtr,
+    PyDAPS::Index* cellVertexesIndexValPtr,
+    PyDAPS::Index cellVertexesIndexNRows,
+    PyDAPS::Index cellVertexesIndexNCols,
+    PyDAPS::Index cellVertexesIndexNNZ
+) {
+    const PyDAPS::Index idx = threadIdx.x + blockIdx.x * blockDim.x;
+    if (idx >= cellVertexesIndexNRows) return;
+
+    const PyDAPS::Index start_idx = cellVertexesIndexRowPtr[idx];
+    const PyDAPS::Index end_idx   = cellVertexesIndexRowPtr[idx + 1];
+
+    Real centroid_x_acc = 0.0;
+    Real centroid_y_acc = 0.0;
+    const PyDAPS::Index num_vertices = end_idx - start_idx;
+
+    if (num_vertices != 3) {
+        printf("Erreur CUDA : Seuls les triangles sont supportés sur le GPU. Reçu : %d sommets pour idx=%d\n", num_vertices, idx);
+        // assert(0);
+    }
+    
+    Vec3 a = {1.0, 0.0, 0.0};
+    Vec3 b = {0.0, 1.0, 0.0};
+
+    for (PyDAPS::Index i = start_idx; i < end_idx; ++i) {
+        const PyDAPS::Index vertex_id = cellVertexesIndexColPtr[i];
+
+        const Real v_x = vertexesPositionsX[vertex_id];
+        const Real v_y = vertexesPositionsY[vertex_id];
+
+        centroid_x_acc += v_x;
+        centroid_y_acc += v_y;
+    }
+    
+    if (num_vertices > 0) {
+        cellCentroideX[idx] = centroid_x_acc / Real(num_vertices);
+        cellCentroideY[idx] = centroid_y_acc / Real(num_vertices);
+
+        cellVolume[idx] = geoUtilsDevice::computeAreaTriangle(a, b);
+    }
+
+
+}
+
+// ------------------------------
+
+__global__ void compute2DFacesData(float* tableau) {
+    // int idx = threadIdx.x + blockIdx.x * blockDim.x;
+    
+    /*
+
+        TO DO
+
+    */
+}
+
+// ------------------------------
+
+__global__ void compute2DVertexesData(float* tableau) {
+    // int idx = threadIdx.x + blockIdx.x * blockDim.x;
+    
+    /*
+
+        TO DO
+
+    */
+}
 
 // ------------------------------
 
@@ -65,23 +147,31 @@ void DeviceMeshBuilder::allocateMemory(DeviceMesh& mesh, const RawMeshConnectivi
 void DeviceMeshBuilder::buildCSRData(DeviceMesh& mesh, const RawMeshConnectivity& raw){
     SparseMatrixCSR<PyDAPS::Index> _faceEdgesIndex;
     SparseMatrixCSR<PyDAPS::Index> _cellFacesIndex;
+    const SparseMatrixCSR<PyDAPS::Index> _cellVertexesIndex(raw.cellVertexesIndex);
 
     _faceEdgesIndex.compressFromAdjacency(raw.faceEdgesIndex);
     _cellFacesIndex.compressFromAdjacency(raw.cellFacesIndex);
 
-    mesh.faceEdgesIndex.nnz.set(_faceEdgesIndex.nnz());
-    mesh.faceEdgesIndex.num_cols.set(_faceEdgesIndex.numCols());
-    mesh.faceEdgesIndex.num_rows.set(_faceEdgesIndex.numRows());
+    mesh.faceEdgesIndex.nnz = _faceEdgesIndex.nnz();
+    mesh.faceEdgesIndex.num_cols = _faceEdgesIndex.numCols();
+    mesh.faceEdgesIndex.num_rows = _faceEdgesIndex.numRows();
     mesh.faceEdgesIndex.val = _faceEdgesIndex.values();
     mesh.faceEdgesIndex.col_ind = _faceEdgesIndex.colIndices();
     mesh.faceEdgesIndex.row_ptr = _faceEdgesIndex.rowPtr();
 
-    mesh.cellFacesIndex.nnz.set(_cellFacesIndex.nnz());
-    mesh.cellFacesIndex.num_cols.set(_cellFacesIndex.numCols());
-    mesh.cellFacesIndex.num_rows.set(_cellFacesIndex.numRows());
+    mesh.cellFacesIndex.nnz = _cellFacesIndex.nnz();
+    mesh.cellFacesIndex.num_cols = _cellFacesIndex.numCols();
+    mesh.cellFacesIndex.num_rows = _cellFacesIndex.numRows();
     mesh.cellFacesIndex.val = _cellFacesIndex.values();
     mesh.cellFacesIndex.col_ind = _cellFacesIndex.colIndices();
     mesh.cellFacesIndex.row_ptr = _cellFacesIndex.rowPtr();
+
+    mesh.cellVertexesIndex.nnz =_cellVertexesIndex.nnz();
+    mesh.cellVertexesIndex.num_cols = _cellVertexesIndex.numCols();
+    mesh.cellVertexesIndex.num_rows = _cellVertexesIndex.numRows();
+    mesh.cellVertexesIndex.val = _cellVertexesIndex.values();
+    mesh.cellVertexesIndex.col_ind = _cellVertexesIndex.colIndices();
+    mesh.cellVertexesIndex.row_ptr = _cellVertexesIndex.rowPtr();
 }
 
 // ------------------------------
@@ -158,7 +248,29 @@ void DeviceMeshBuilder::compute1DGeometry(DeviceMesh& mesh, const RawMeshConnect
 // ------------------------------
 
 void DeviceMeshBuilder::compute2DGeometry(DeviceMesh& mesh, const RawMeshConnectivity& raw){
+    int deviceId;
+    cudaDeviceProp prop;
+    cudaGetDevice(&deviceId); 
+    cudaGetDeviceProperties(&prop, deviceId);
+    const int maxThreads = prop.maxThreadsPerBlock;
+    const int N = raw.nCells;
+    const int numBlocks = (N + maxThreads - 1) / maxThreads;
 
+    compute2DCellsData<<<maxThreads, numBlocks>>>(
+        thrust::raw_pointer_cast(mesh.vertexPositionX.data()),
+        thrust::raw_pointer_cast(mesh.vertexPositionY.data()),
+        thrust::raw_pointer_cast(mesh.vertexPositionZ.data()),
+        thrust::raw_pointer_cast(mesh.cellVolume.data()),
+        thrust::raw_pointer_cast(mesh.cellCentroideX.data()),
+        thrust::raw_pointer_cast(mesh.cellCentroideY.data()),
+        thrust::raw_pointer_cast(mesh.cellCentroideZ.data()),
+        thrust::raw_pointer_cast(mesh.cellVertexesIndex.row_ptr.data()),
+        thrust::raw_pointer_cast(mesh.cellVertexesIndex.col_ind.data()),
+        thrust::raw_pointer_cast(mesh.cellVertexesIndex.val.data()),
+        mesh.cellVertexesIndex.num_rows,
+        mesh.cellVertexesIndex.num_cols,
+        mesh.cellVertexesIndex.nnz
+    );
 }
 
 // ------------------------------

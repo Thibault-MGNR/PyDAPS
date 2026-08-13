@@ -7,47 +7,63 @@
     using Real = float;
 #endif
 
+#if defined(__CUDACC__)
+    // Si compilé avec nvcc (fichiers .cu)
+    #define CUDA_CALLABLE_MEMBER __host__ __device__
+#else
+    // Si compilé avec GCC/Clang (fichiers .cpp)
+    #define CUDA_CALLABLE_MEMBER
+#endif
+
 // Python-Driven Accelerated Physical Solver
 namespace PyDAPS
 {
     using Index = unsigned int;
 }
 
+CUDA_CALLABLE_MEMBER inline float math_sqrt(float v) noexcept { 
+    return sqrtf(v); 
+}
+
+CUDA_CALLABLE_MEMBER inline double math_sqrt(double v) noexcept { 
+    return sqrt(v); 
+}
+
 struct Vec3
 {
     Real x, y, z;
 
-    constexpr Real abs() const noexcept
+    CUDA_CALLABLE_MEMBER Real abs() const noexcept
     {
-        return std::sqrt(x*x + y*y + z*z);
+        return math_sqrt(x*x + y*y + z*z);
     }
 
-    constexpr Real dot(const Vec3& vec) const noexcept
+    CUDA_CALLABLE_MEMBER constexpr Real dot(const Vec3& vec) const noexcept
     {
         return vec.x*x + vec.y*y + vec.z*z;
     }
 
-    constexpr Vec3 cross(const Vec3& vec) const noexcept
+    CUDA_CALLABLE_MEMBER constexpr Vec3 cross(const Vec3& vec) const noexcept
     {
         return Vec3{vec.y*z-vec.z*y, vec.z*x-vec.x*z, vec.x*y-vec.y*x};
     }
 
-    constexpr Vec3 operator+(const Vec3& rhs) const noexcept
+    CUDA_CALLABLE_MEMBER constexpr Vec3 operator+(const Vec3& rhs) const noexcept
     {
         return {x + rhs.x, y + rhs.y, z + rhs.z};
     }
 
-    constexpr Vec3 operator-(const Vec3& rhs) const noexcept
+    CUDA_CALLABLE_MEMBER constexpr Vec3 operator-(const Vec3& rhs) const noexcept
     {
         return {x - rhs.x, y - rhs.y, z - rhs.z};
     }
 
-    constexpr Vec3 operator-() const noexcept
+    CUDA_CALLABLE_MEMBER constexpr Vec3 operator-() const noexcept
     {
         return {-x, -y, -z};
     }
 
-    constexpr Vec3& operator+=(const Vec3& rhs) noexcept
+    CUDA_CALLABLE_MEMBER constexpr Vec3& operator+=(const Vec3& rhs) noexcept
     {
         x += rhs.x;
         y += rhs.y;
@@ -55,7 +71,7 @@ struct Vec3
         return *this;
     }
 
-    constexpr Vec3& operator-=(const Vec3& rhs) noexcept
+    CUDA_CALLABLE_MEMBER constexpr Vec3& operator-=(const Vec3& rhs) noexcept
     {
         x -= rhs.x;
         y -= rhs.y;
@@ -64,7 +80,7 @@ struct Vec3
     }
 };
 
-enum class MeshDimension : unsigned int {
+enum class MeshDimension : PyDAPS::Index{
     DIM_1 = 1,
     DIM_2 = 2,
     DIM_3 = 3
