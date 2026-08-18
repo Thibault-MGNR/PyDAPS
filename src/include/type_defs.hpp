@@ -78,6 +78,54 @@ struct Vec3
         z -= rhs.z;
         return *this;
     }
+
+    CUDA_CALLABLE_MEMBER constexpr Vec3& operator*=(const float rhs) noexcept
+    {
+        x = x * rhs;
+        y = y * rhs;
+        z = z * rhs;
+        return *this;
+    }
+
+    CUDA_CALLABLE_MEMBER constexpr Vec3& operator/=(const float rhs) noexcept
+    {
+        x = x / rhs;
+        y = y / rhs;
+        z = z / rhs;
+        return *this;
+    }
+
+    CUDA_CALLABLE_MEMBER constexpr Vec3& operator*=(const double rhs) noexcept
+    {
+        x = x * rhs;
+        y = y * rhs;
+        z = z * rhs;
+        return *this;
+    }
+
+    CUDA_CALLABLE_MEMBER constexpr Vec3& operator/=(const double rhs) noexcept
+    {
+        x = x / rhs;
+        y = y / rhs;
+        z = z / rhs;
+        return *this;
+    }
+
+    CUDA_CALLABLE_MEMBER constexpr Vec3& operator*(const double rhs) noexcept
+    {
+        x = x * rhs;
+        y = y * rhs;
+        z = z * rhs;
+        return *this;
+    }
+
+    CUDA_CALLABLE_MEMBER constexpr Vec3& operator/(const double rhs) noexcept
+    {
+        x = x / rhs;
+        y = y / rhs;
+        z = z / rhs;
+        return *this;
+    }
 };
 
 enum class MeshDimension : PyDAPS::Index{

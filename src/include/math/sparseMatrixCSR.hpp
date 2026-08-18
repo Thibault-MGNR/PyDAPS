@@ -10,6 +10,15 @@
 
 constexpr PyDAPS::Index _UINT_MAX = std::numeric_limits<PyDAPS::Index>::max();
 
+struct SparseMatrixCSRView {
+    PyDAPS::Index* row_ptr;
+    PyDAPS::Index* col_ind;
+    PyDAPS::Index* val;
+    PyDAPS::Index  num_rows;
+    PyDAPS::Index  num_cols;
+    PyDAPS::Index  nnz;
+};
+
 template <typename T>
 class SparseMatrixCSR {
     public:
@@ -27,32 +36,6 @@ class SparseMatrixCSR {
                                 T fill_value = T{1}) {
             compressFromAdjacency(adjacency, fill_value);
         }
-
-        // void compressFromDense(const std::vector<std::vector<T>>& denseMatrix) {
-
-        //     _clear();
-        //     _rowPtr.push_back(0u);
-        //     PyDAPS::Index current_nnz = 0u;
-        //     _numRows = static_cast<PyDAPS::Index>(denseMatrix.size());
-
-        //     for (PyDAPS::Index i = 0; i < _numRows; ++i) {
-        //         const PyDAPS::Index row_size =
-        //             static_cast<PyDAPS::Index>(denseMatrix[i].size());
-
-        //         if (row_size > _numCols)
-        //             _numCols = row_size;
-
-        //         for (PyDAPS::Index j = 0; j < row_size; ++j) {
-        //             const T value = denseMatrix[i][j];
-        //             if (value != T{0}) {
-        //                 _values.push_back(value);
-        //                 _colIndices.push_back(j);
-        //                 ++current_nnz;
-        //             }
-        //         }
-        //         _rowPtr.push_back(current_nnz);
-        //     }
-        // }
 
         void compressFromDense(const std::vector<std::vector<T>>& denseMatrix, T emptyValue = std::numeric_limits<T>::max()){
             _clear();

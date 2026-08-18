@@ -17,6 +17,7 @@ set(SOURCES
     mesh/reader/meshReader.cpp
     mesh/meshData/deviceMeshBuilder.cu
     "math/geoUtilsDevice.cu"
+    mesh/meshData/deviceMesh.cu
 )
 
 # Si la cible n'existe pas, on la crée à la main

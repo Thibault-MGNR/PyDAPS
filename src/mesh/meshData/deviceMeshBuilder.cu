@@ -9,52 +9,37 @@
 // ------------------------------
 
 __global__ void compute2DCellsData(
-    Real* vertexesPositionsX,
-    Real* vertexesPositionsY,
-    Real* vertexesPositionsZ,
+    Vec3SoAView vertexesPositions,
     Real* cellVolume,
-    Real* cellCentroideX,
-    Real* cellCentroideY,
-    Real* cellCentroideZ,
-    PyDAPS::Index* cellVertexesIndexRowPtr,
-    PyDAPS::Index* cellVertexesIndexColPtr,
-    PyDAPS::Index* cellVertexesIndexValPtr,
-    PyDAPS::Index cellVertexesIndexNRows,
-    PyDAPS::Index cellVertexesIndexNCols,
-    PyDAPS::Index cellVertexesIndexNNZ
+    Vec3SoAView cellCentroide,
+    CSRMatrixCuView<PyDAPS::Index> cellVertexesIndex
 ) {
     const PyDAPS::Index idx = threadIdx.x + blockIdx.x * blockDim.x;
-    if (idx >= cellVertexesIndexNRows) return;
+    if (idx >= cellVertexesIndex.num_rows) return;
 
-    const PyDAPS::Index start_idx = cellVertexesIndexRowPtr[idx];
-    const PyDAPS::Index end_idx   = cellVertexesIndexRowPtr[idx + 1];
+    const PyDAPS::Index start_idx = cellVertexesIndex.row_ptr[idx];
+    const PyDAPS::Index end_idx   = cellVertexesIndex.row_ptr[idx + 1];
 
-    Real centroid_x_acc = 0.0;
-    Real centroid_y_acc = 0.0;
+    Vec3 centroid_acc = {0.0, 0.0, 0.0};
     const PyDAPS::Index num_vertices = end_idx - start_idx;
 
     if (num_vertices != 3) {
         printf("Erreur CUDA : Seuls les triangles sont supportés sur le GPU. Reçu : %d sommets pour idx=%d\n", num_vertices, idx);
-        // assert(0);
     }
+
+    // vertexesPositionsX[cellVertexesIndexColPtr[i]]
     
-    Vec3 a = {1.0, 0.0, 0.0};
-    Vec3 b = {0.0, 1.0, 0.0};
+    Vec3 a = vertexesPositions.get(cellVertexesIndex.col_ind[start_idx + 1]) - vertexesPositions.get(cellVertexesIndex.col_ind[start_idx]);
+    Vec3 b = vertexesPositions.get(cellVertexesIndex.col_ind[start_idx + 2]) - vertexesPositions.get(cellVertexesIndex.col_ind[start_idx]);
 
     for (PyDAPS::Index i = start_idx; i < end_idx; ++i) {
-        const PyDAPS::Index vertex_id = cellVertexesIndexColPtr[i];
-
-        const Real v_x = vertexesPositionsX[vertex_id];
-        const Real v_y = vertexesPositionsY[vertex_id];
-
-        centroid_x_acc += v_x;
-        centroid_y_acc += v_y;
+        const PyDAPS::Index vertex_id = cellVertexesIndex.col_ind[i];
+        const Vec3 v = vertexesPositions.get(vertex_id);
+        centroid_acc += v;
     }
     
     if (num_vertices > 0) {
-        cellCentroideX[idx] = centroid_x_acc / Real(num_vertices);
-        cellCentroideY[idx] = centroid_y_acc / Real(num_vertices);
-
+        cellCentroide.set(idx, centroid_acc / Real(num_vertices));
         cellVolume[idx] = geoUtilsDevice::computeAreaTriangle(a, b);
     }
 
@@ -95,45 +80,29 @@ void DeviceMeshBuilder::allocateMemory(DeviceMesh& mesh, const RawMeshConnectivi
     mesh.dimension.set(raw.dimension);
 
     // Raw data
-    mesh.vertexPositionX.resize(raw.nVertexes);
-    mesh.vertexPositionY.resize(raw.nVertexes);
-    mesh.vertexPositionZ.resize(raw.nVertexes);
+    mesh.vertexPosition.resize(raw.nVertexes);
     mesh.edgeVertexesIndexA.resize(raw.nEdges);
     mesh.edgeVertexesIndexB.resize(raw.nEdges);
     // mesh.faceEdgesIndex.resize(raw.nEdges);
     // mesh.cellFacesIndex.resize(raw.nEdges);
 
     // Cells data
-    mesh.cellCentroideX.resize(raw.nCells);
-    mesh.cellCentroideY.resize(raw.nCells);
-    mesh.cellCentroideZ.resize(raw.nCells);
+    mesh.cellCentroide.resize(raw.nCells);
     mesh.cellVolume.resize(raw.nCells);
 
     // Faces data
-    mesh.faceNormalX.resize(raw.nFaces);
-    mesh.faceNormalY.resize(raw.nFaces);
-    mesh.faceNormalZ.resize(raw.nFaces);
-    mesh.faceCellToCellX.resize(raw.nFaces);
-    mesh.faceCellToCellY.resize(raw.nFaces);
-    mesh.faceCellToCellZ.resize(raw.nFaces);
-    mesh.faceCentroideX.resize(raw.nFaces);
-    mesh.faceCentroideY.resize(raw.nFaces);
-    mesh.faceCentroideZ.resize(raw.nFaces);
-    mesh.faceTangentX.resize(raw.nFaces);
-    mesh.faceTangentY.resize(raw.nFaces);
-    mesh.faceTangentZ.resize(raw.nFaces);
+    mesh.faceNormal.resize(raw.nFaces);
+    mesh.faceCellToCell.resize(raw.nFaces);
+    mesh.faceCentroide.resize(raw.nFaces);
+    mesh.faceTangent.resize(raw.nFaces);
     mesh.faceArea.resize(raw.nFaces);
     mesh.faceOrthogonalDistance.resize(raw.nFaces);
     mesh.faceCellOwner.resize(raw.nFaces);
     mesh.faceCellNeighbor.resize(raw.nFaces);
 
     // Edges data
-    mesh.edgeNormalX.resize(raw.nEdges);
-    mesh.edgeNormalY.resize(raw.nEdges);
-    mesh.edgeNormalZ.resize(raw.nEdges);
-    mesh.edgeTangentX.resize(raw.nEdges);
-    mesh.edgeTangentY.resize(raw.nEdges);
-    mesh.edgeTangentZ.resize(raw.nEdges);
+    mesh.edgeNormal.resize(raw.nEdges);
+    mesh.edgeTangent.resize(raw.nEdges);
     mesh.edgeLength.resize(raw.nEdges);
 
     // Vertexes data
@@ -207,9 +176,9 @@ void DeviceMeshBuilder::computeGeometry(DeviceMesh& mesh, const RawMeshConnectiv
         posY[i] = raw.vertexPosition[i].y;
         posZ[i] = raw.vertexPosition[i].z;
     }
-    mesh.vertexPositionX = posX;
-    mesh.vertexPositionY = posY;
-    mesh.vertexPositionZ = posZ;
+    mesh.vertexPosition.x = posX;
+    mesh.vertexPosition.y = posY;
+    mesh.vertexPosition.z = posZ;
 
     std::vector<PyDAPS::Index> _edgeVertexesIndexA = std::vector<PyDAPS::Index>(raw.nEdges, 0);
     std::vector<PyDAPS::Index> _edgeVertexesIndexB = std::vector<PyDAPS::Index>(raw.nEdges, 0);
@@ -253,24 +222,21 @@ void DeviceMeshBuilder::compute2DGeometry(DeviceMesh& mesh, const RawMeshConnect
     cudaGetDevice(&deviceId); 
     cudaGetDeviceProperties(&prop, deviceId);
     const int maxThreads = prop.maxThreadsPerBlock;
-    const int N = raw.nCells;
-    const int numBlocks = (N + maxThreads - 1) / maxThreads;
+    int N = raw.nCells;
+    int numBlocks = (N + maxThreads - 1) / maxThreads;
 
     compute2DCellsData<<<maxThreads, numBlocks>>>(
-        thrust::raw_pointer_cast(mesh.vertexPositionX.data()),
-        thrust::raw_pointer_cast(mesh.vertexPositionY.data()),
-        thrust::raw_pointer_cast(mesh.vertexPositionZ.data()),
+        mesh.vertexPosition.view(),
         thrust::raw_pointer_cast(mesh.cellVolume.data()),
-        thrust::raw_pointer_cast(mesh.cellCentroideX.data()),
-        thrust::raw_pointer_cast(mesh.cellCentroideY.data()),
-        thrust::raw_pointer_cast(mesh.cellCentroideZ.data()),
-        thrust::raw_pointer_cast(mesh.cellVertexesIndex.row_ptr.data()),
-        thrust::raw_pointer_cast(mesh.cellVertexesIndex.col_ind.data()),
-        thrust::raw_pointer_cast(mesh.cellVertexesIndex.val.data()),
-        mesh.cellVertexesIndex.num_rows,
-        mesh.cellVertexesIndex.num_cols,
-        mesh.cellVertexesIndex.nnz
+        mesh.cellCentroide.view(),
+        mesh.cellVertexesIndex.view()
     );
+
+    N = raw.nFaces;
+    numBlocks = (N + maxThreads - 1) / maxThreads;
+    // compute2DFacesData<<<maxThreads, numBlocks>>>(
+
+    // );
 }
 
 // ------------------------------
