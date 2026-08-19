@@ -95,6 +95,7 @@ struct DeviceMesh{
     thrust::device_vector<PyDAPS::Index> edgeVertexesIndexA;
     thrust::device_vector<PyDAPS::Index> edgeVertexesIndexB;
     CSRMatrixCu<PyDAPS::Index> faceEdgesIndex;
+    CSRMatrixCu<PyDAPS::Index> faceVertexesIndex;
     CSRMatrixCu<PyDAPS::Index> cellFacesIndex;
     CSRMatrixCu<PyDAPS::Index> cellVertexesIndex;
 

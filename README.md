@@ -8,12 +8,13 @@ The core of the solver is developed in C++/CUDA. Eventually, a Python interface 
 
 The solver relies on two layers:
 
-- **Python** — high-level interface: defining the system of equations to solve and orchestrating the solver *(not yet implemented)*
-- **C++ / CUDA** — computation engine: FVM assembly and GPU-based resolution *(under development)*
+- **Python** high-level interface: defining the system of equations to solve and orchestrating the solver *(not yet implemented)*
+- **C++ / CUDA** computation engine: FVM assembly and GPU-based resolution *(under development)*
 
 ## Project status
 
-⚠️ Early-stage development.
+> [!WARNING]
+> Early-stage development.
 
 - The C++ engine is under construction and being tested "by hand" through `main.cpp`.
 - The Python interface is not yet implemented.
@@ -32,7 +33,7 @@ Following an internship at STMicroelectronics, I discovered the finite volume me
 
 - [x] Reading and extracting geometric data (Gmsh files)
 - [x] Computing geometric data required for FVM (CPU)
-- [ ] Computing geometric data required for FVM (GPU)
+- [x] Computing geometric data required for FVM (GPU)
 - [ ] Boundary condition definition
 - [ ] FVM assembly
 - [ ] Explicit time integrator (CUDA)

@@ -126,7 +126,7 @@ void HostMeshBuilder::compute2DGeometry(HostMesh& mesh, const RawMeshConnectivit
 
         mesh.faceNormal[i].x = -mesh.faceTangent[i].y;
         mesh.faceNormal[i].y = mesh.faceTangent[i].x;
-        if(mesh.faceNormal[i].dot(mesh.faceCellToCell[i]) < 0){
+        if(mesh.faceNormal[i].dot(mesh.faceCellToCell[i]) < 0.0){
             mesh.faceNormal[i] = -mesh.faceNormal[i];
         }
 

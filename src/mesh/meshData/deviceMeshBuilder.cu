@@ -13,7 +13,7 @@ __global__ void compute2DCellsData(
     Real* cellVolume,
     Vec3SoAView cellCentroide,
     CSRMatrixCuView<PyDAPS::Index> cellVertexesIndex
-) {
+){
     const PyDAPS::Index idx = threadIdx.x + blockIdx.x * blockDim.x;
     if (idx >= cellVertexesIndex.num_rows) return;
 
@@ -48,26 +48,88 @@ __global__ void compute2DCellsData(
 
 // ------------------------------
 
-__global__ void compute2DFacesData(float* tableau) {
-    // int idx = threadIdx.x + blockIdx.x * blockDim.x;
-    
-    /*
+__global__ void compute2DFacesData(
+    Vec3SoAView vertexesPositions,
+    CSRMatrixCuView<PyDAPS::Index> faceVertexesIndex,
+    PyDAPS::Index* faceCellOwner,
+    PyDAPS::Index* faceCellNeighbor,
+    Real* faceArea,
+    Vec3SoAView faceCentroide,
+    Vec3SoAView faceTangent,
+    Vec3SoAView faceNormal,
+    Vec3SoAView faceCellToCell,
+    Real* faceOrthogonalDistance,
+    Vec3SoAView cellCentroide
+) {
+    const int idx = threadIdx.x + blockIdx.x * blockDim.x;
+    if (idx >= faceVertexesIndex.num_rows) return;
+    const PyDAPS::Index start_idx = faceVertexesIndex.row_ptr[idx];
+    const PyDAPS::Index end_idx   = faceVertexesIndex.row_ptr[idx + 1];
+    const PyDAPS::Index num_vertices = end_idx - start_idx;
+    if (num_vertices != 2) {
+        printf("Erreur CUDA : En 2D une face ne peut être composé que de 2 Nodes. Reçu : %d nodes pour idx=%d\n", num_vertices, idx);
+    }
 
-        TO DO
+    const Vec3 nodeA = vertexesPositions.get(faceVertexesIndex.col_ind[start_idx]);
+    const Vec3 nodeB = vertexesPositions.get(faceVertexesIndex.col_ind[start_idx+1]);
+    const Real faceLength = geoUtilsDevice::computeLength(nodeA, nodeB);
+    const Vec3 _faceTangent = (nodeB - nodeA) / faceLength;
 
-    */
+
+    faceArea[idx] = faceLength;
+    faceCentroide.set(idx, (nodeA + nodeB) / 2.0);
+    faceTangent.set(idx, _faceTangent);
+
+    if(faceCellOwner[idx] == _UINT_MAX){
+        printf("Erreur Cuda: La face %d n'a pas de cell d'appartenance", idx);
+    }
+
+    if(faceCellNeighbor[idx] == _UINT_MAX){
+        faceCellToCell.set(idx, faceCentroide.get(idx) - cellCentroide.get(faceCellOwner[idx]));
+    } else {
+        faceCellToCell.set(idx, cellCentroide.get(faceCellNeighbor[idx]) - cellCentroide.get(faceCellOwner[idx]));
+    }
+
+    Vec3 _faceNormal = {-_faceTangent.y, _faceTangent.x, 0.0};
+    if(_faceNormal.dot(faceCellToCell.get(idx)) < 0.0)
+        _faceNormal = -_faceNormal;
+
+    faceNormal.set(idx, _faceNormal);
+    faceOrthogonalDistance[idx] = _faceNormal.dot(faceCellToCell.get(idx));
 }
 
 // ------------------------------
 
-__global__ void compute2DVertexesData(float* tableau) {
-    // int idx = threadIdx.x + blockIdx.x * blockDim.x;
-    
-    /*
+void compute2DVertexesData(DeviceMesh& mesh, const RawMeshConnectivity& raw) {
+    SparseMatrixCSR<PyDAPS::Index> _vertexEdgeNeighbour;
+    SparseMatrixCSR<PyDAPS::Index> _vertexFaceNeighbour;
+    SparseMatrixCSR<PyDAPS::Index> _vertexCellNeighbour;
 
-        TO DO
+    _vertexEdgeNeighbour.compressFromDense(raw.vertexEdgesIndex);
+    _vertexFaceNeighbour.compressFromDense(raw.vertexFacesIndex);
+    _vertexCellNeighbour.compressFromDense(raw.vertexCellsIndex);
 
-    */
+
+    mesh.vertexEdgeNeighbour.nnz = _vertexEdgeNeighbour.nnz();
+    mesh.vertexEdgeNeighbour.num_cols = _vertexEdgeNeighbour.numCols();
+    mesh.vertexEdgeNeighbour.num_rows = _vertexEdgeNeighbour.numRows();
+    mesh.vertexEdgeNeighbour.val = _vertexEdgeNeighbour.values();
+    mesh.vertexEdgeNeighbour.col_ind = _vertexEdgeNeighbour.colIndices();
+    mesh.vertexEdgeNeighbour.row_ptr = _vertexEdgeNeighbour.rowPtr();
+
+    mesh.vertexFaceNeighbour.nnz = _vertexFaceNeighbour.nnz();
+    mesh.vertexFaceNeighbour.num_cols = _vertexFaceNeighbour.numCols();
+    mesh.vertexFaceNeighbour.num_rows = _vertexFaceNeighbour.numRows();
+    mesh.vertexFaceNeighbour.val = _vertexFaceNeighbour.values();
+    mesh.vertexFaceNeighbour.col_ind = _vertexFaceNeighbour.colIndices();
+    mesh.vertexFaceNeighbour.row_ptr = _vertexFaceNeighbour.rowPtr();
+
+    mesh.vertexCellNeighbour.nnz = _vertexCellNeighbour.nnz();
+    mesh.vertexCellNeighbour.num_cols = _vertexCellNeighbour.numCols();
+    mesh.vertexCellNeighbour.num_rows = _vertexCellNeighbour.numRows();
+    mesh.vertexCellNeighbour.val = _vertexCellNeighbour.values();
+    mesh.vertexCellNeighbour.col_ind = _vertexCellNeighbour.colIndices();
+    mesh.vertexCellNeighbour.row_ptr = _vertexCellNeighbour.rowPtr();
 }
 
 // ------------------------------
@@ -104,21 +166,19 @@ void DeviceMeshBuilder::allocateMemory(DeviceMesh& mesh, const RawMeshConnectivi
     mesh.edgeNormal.resize(raw.nEdges);
     mesh.edgeTangent.resize(raw.nEdges);
     mesh.edgeLength.resize(raw.nEdges);
-
-    // Vertexes data
-    // mesh.vertexEdgeNeighbour.
-    // mesh.vertexFaceNeighbour
-    // mesh.vertexCellNeighbour
 }
 
 // ------------------------------
 
 void DeviceMeshBuilder::buildCSRData(DeviceMesh& mesh, const RawMeshConnectivity& raw){
     SparseMatrixCSR<PyDAPS::Index> _faceEdgesIndex;
+    SparseMatrixCSR<PyDAPS::Index> _faceVertexesIndex;
     SparseMatrixCSR<PyDAPS::Index> _cellFacesIndex;
-    const SparseMatrixCSR<PyDAPS::Index> _cellVertexesIndex(raw.cellVertexesIndex);
-
+    SparseMatrixCSR<PyDAPS::Index> _cellVertexesIndex;
+    
+    _cellVertexesIndex.compressFromAdjacency(raw.cellVertexesIndex);
     _faceEdgesIndex.compressFromAdjacency(raw.faceEdgesIndex);
+    _faceVertexesIndex.compressFromAdjacency(raw.faceVertexesIndex);
     _cellFacesIndex.compressFromAdjacency(raw.cellFacesIndex);
 
     mesh.faceEdgesIndex.nnz = _faceEdgesIndex.nnz();
@@ -127,6 +187,13 @@ void DeviceMeshBuilder::buildCSRData(DeviceMesh& mesh, const RawMeshConnectivity
     mesh.faceEdgesIndex.val = _faceEdgesIndex.values();
     mesh.faceEdgesIndex.col_ind = _faceEdgesIndex.colIndices();
     mesh.faceEdgesIndex.row_ptr = _faceEdgesIndex.rowPtr();
+
+    mesh.faceVertexesIndex.nnz = _faceVertexesIndex.nnz();
+    mesh.faceVertexesIndex.num_cols = _faceVertexesIndex.numCols();
+    mesh.faceVertexesIndex.num_rows = _faceVertexesIndex.numRows();
+    mesh.faceVertexesIndex.val = _faceVertexesIndex.values();
+    mesh.faceVertexesIndex.col_ind = _faceVertexesIndex.colIndices();
+    mesh.faceVertexesIndex.row_ptr = _faceVertexesIndex.rowPtr();
 
     mesh.cellFacesIndex.nnz = _cellFacesIndex.nnz();
     mesh.cellFacesIndex.num_cols = _cellFacesIndex.numCols();
@@ -234,9 +301,19 @@ void DeviceMeshBuilder::compute2DGeometry(DeviceMesh& mesh, const RawMeshConnect
 
     N = raw.nFaces;
     numBlocks = (N + maxThreads - 1) / maxThreads;
-    // compute2DFacesData<<<maxThreads, numBlocks>>>(
-
-    // );
+    compute2DFacesData<<<maxThreads, numBlocks>>>(
+        mesh.vertexPosition.view(),
+        mesh.faceVertexesIndex.view(),
+        thrust::raw_pointer_cast(mesh.faceCellOwner.data()),
+        thrust::raw_pointer_cast(mesh.faceCellNeighbor.data()),
+        thrust::raw_pointer_cast(mesh.faceArea.data()),
+        mesh.faceCentroide.view(),
+        mesh.faceTangent.view(),
+        mesh.faceNormal.view(),
+        mesh.faceCellToCell.view(),
+        thrust::raw_pointer_cast(mesh.faceOrthogonalDistance.data()),
+        mesh.cellCentroide.view()
+    );
 }
 
 // ------------------------------
