@@ -18,6 +18,8 @@ set(CMAKE_CUDA_USE_RESPONSE_FILE_FOR_INCLUDES OFF)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 
+enable_testing()
+
 # Active les warnings par défaut
 # if (MSVC)
 #     add_compile_options(/W4 /permissive-)
@@ -27,3 +29,4 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 
 # Ajoute le sous-dossier src
 add_subdirectory(src)
+add_subdirectory(test)
