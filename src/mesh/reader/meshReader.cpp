@@ -1,5 +1,7 @@
 #include "mesh/reader/meshReader.hpp"
 
+namespace PyDAPS::mesh {
+
 void MeshReader::computeInverseConnectivity(RawMeshConnectivity& mesh){
     // --- vertexEdgesIndex : pour chaque arête, ses 2 sommets pointent vers elle ---
     mesh.vertexEdgesIndex.assign(mesh.nVertexes, {});
@@ -33,3 +35,5 @@ void MeshReader::computeInverseConnectivity(RawMeshConnectivity& mesh){
 }
 
 // ------------------------------
+
+}

@@ -8,7 +8,7 @@
 #include <stdexcept>
 #include <vector>
 
-namespace geoUtilsHost {
+namespace PyDAPS::math::geoUtilsHost {
 
 inline Real computeArea(std::vector<Vec3> nodesPosition){
     if(nodesPosition.size() != 3){

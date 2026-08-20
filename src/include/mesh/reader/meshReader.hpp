@@ -3,6 +3,8 @@
 #include <string>
 #include "mesh/meshData/rawMeshConnectivity.hpp"
 
+namespace PyDAPS::mesh {
+
 class MeshReader{
     public:
         virtual ~MeshReader() = default;
@@ -13,3 +15,5 @@ class MeshReader{
         void computeInverseConnectivity(RawMeshConnectivity& mesh);
 
 };
+
+}

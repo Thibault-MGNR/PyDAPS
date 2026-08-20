@@ -3,6 +3,7 @@
 #include "mesh/meshData/deviceMesh.cuh"
 #include "mesh/meshData/rawMeshConnectivity.hpp"
 
+namespace PyDAPS::mesh {
 
 class DeviceMeshBuilder {
     public:
@@ -28,3 +29,5 @@ class DeviceMeshBuilder {
         static void compute2DGeometry(DeviceMesh& mesh, const RawMeshConnectivity& raw);
         static void compute3DGeometry(DeviceMesh& mesh, const RawMeshConnectivity& raw);
 };
+
+}

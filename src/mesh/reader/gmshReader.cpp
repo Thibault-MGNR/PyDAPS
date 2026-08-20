@@ -8,6 +8,8 @@
 #include <gmsh.h>
 #include <algorithm>
 
+namespace PyDAPS::mesh {
+
 enum class GmshElementType : int
 {
     LINE_2N                   = 1,
@@ -381,3 +383,5 @@ PyDAPS::Index GmshReader::getCellIndex(PyDAPS::Index GmshCellIndex){
 // ------------------------------
 
 // ------------------------------
+
+}

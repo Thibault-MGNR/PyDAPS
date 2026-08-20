@@ -7,6 +7,8 @@
 #include "type_defs.hpp"
 #include "utils/hashUtils.hpp"
 
+namespace PyDAPS::mesh {
+
 class GmshReader : public  MeshReader {
     public:
         GmshReader();
@@ -50,3 +52,5 @@ class GmshReader : public  MeshReader {
         void setFaceVertices(RawMeshConnectivity& mesh, PyDAPS::Index faceIndex, const std::vector<PyDAPS::Index>& faceVertices);
         void setCellVertices(RawMeshConnectivity& mesh, PyDAPS::Index cellIndex, const std::vector<PyDAPS::Index>& cellVertices);
 };
+
+}

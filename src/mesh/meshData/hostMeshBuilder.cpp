@@ -6,6 +6,8 @@
 #include <string>
 #include <vector>
 
+namespace PyDAPS::mesh {
+
 void HostMeshBuilder::allocateMemory(HostMesh& mesh, const RawMeshConnectivity& raw){
     mesh.nCells = raw.nCells;
     mesh.nFaces = raw.nFaces;
@@ -96,8 +98,8 @@ void HostMeshBuilder::compute2DGeometry(HostMesh& mesh, const RawMeshConnectivit
             vertexesPositions.push_back(raw.vertexPosition[raw.cellVertexesIndex[i][j]]);
         }
 
-        mesh.cellCentroide[i] = geoUtilsHost::computeCentroid(vertexesPositions);
-        mesh.cellVolume[i] = geoUtilsHost::computeArea(vertexesPositions); // En 2D l'aire sert de volume
+        mesh.cellCentroide[i] = PyDAPS::math::geoUtilsHost::computeCentroid(vertexesPositions);
+        mesh.cellVolume[i] = PyDAPS::math::geoUtilsHost::computeArea(vertexesPositions); // En 2D l'aire sert de volume
     }
 
     // Faces
@@ -107,8 +109,8 @@ void HostMeshBuilder::compute2DGeometry(HostMesh& mesh, const RawMeshConnectivit
         const Vec3 vertexBPosition = raw.vertexPosition[raw.faceVertexesIndex[i][1]];
 
         // En 2D l'aire de la face correspond à la longueur de l'arête
-        mesh.faceArea[i] = geoUtilsHost::computeLength(std::array<Vec3, 2>{vertexAPosition, vertexBPosition});
-        mesh.faceCentroide[i] = geoUtilsHost::computeCentroid(std::vector<Vec3>{vertexAPosition, vertexBPosition});
+        mesh.faceArea[i] = PyDAPS::math::geoUtilsHost::computeLength(std::array<Vec3, 2>{vertexAPosition, vertexBPosition});
+        mesh.faceCentroide[i] = PyDAPS::math::geoUtilsHost::computeCentroid(std::vector<Vec3>{vertexAPosition, vertexBPosition});
         
         mesh.faceTangent[i] = vertexBPosition - vertexAPosition;
         mesh.faceTangent[i].x = mesh.faceTangent[i].x / mesh.faceArea[i];
@@ -142,4 +144,6 @@ void HostMeshBuilder::compute2DGeometry(HostMesh& mesh, const RawMeshConnectivit
 
 void HostMeshBuilder::compute3DGeometry(HostMesh& mesh, const RawMeshConnectivity& raw){
     throw std::runtime_error("Les maillages 3D ne sont pas encore supporté CPU");
+}
+
 }

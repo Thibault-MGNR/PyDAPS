@@ -6,6 +6,8 @@
 #include <stdexcept>
 #include <vector>
 
+namespace PyDAPS::mesh {
+
 // ------------------------------
 
 __global__ void compute2DCellsData(
@@ -40,7 +42,7 @@ __global__ void compute2DCellsData(
     
     if (num_vertices > 0) {
         cellCentroide.set(idx, centroid_acc / Real(num_vertices));
-        cellVolume[idx] = geoUtilsDevice::computeAreaTriangle(a, b);
+        cellVolume[idx] = PyDAPS::math::geoUtilsDevice::computeAreaTriangle(a, b);
     }
 
 
@@ -72,7 +74,7 @@ __global__ void compute2DFacesData(
 
     const Vec3 nodeA = vertexesPositions.get(faceVertexesIndex.col_ind[start_idx]);
     const Vec3 nodeB = vertexesPositions.get(faceVertexesIndex.col_ind[start_idx+1]);
-    const Real faceLength = geoUtilsDevice::computeLength(nodeA, nodeB);
+    const Real faceLength = PyDAPS::math::geoUtilsDevice::computeLength(nodeA, nodeB);
     const Vec3 _faceTangent = (nodeB - nodeA) / faceLength;
 
 
@@ -101,9 +103,9 @@ __global__ void compute2DFacesData(
 // ------------------------------
 
 void compute2DVertexesData(DeviceMesh& mesh, const RawMeshConnectivity& raw) {
-    SparseMatrixCSR<PyDAPS::Index> _vertexEdgeNeighbour;
-    SparseMatrixCSR<PyDAPS::Index> _vertexFaceNeighbour;
-    SparseMatrixCSR<PyDAPS::Index> _vertexCellNeighbour;
+    PyDAPS::math::SparseMatrixCSR<PyDAPS::Index> _vertexEdgeNeighbour;
+    PyDAPS::math::SparseMatrixCSR<PyDAPS::Index> _vertexFaceNeighbour;
+    PyDAPS::math::SparseMatrixCSR<PyDAPS::Index> _vertexCellNeighbour;
 
     _vertexEdgeNeighbour.compressFromDense(raw.vertexEdgesIndex);
     _vertexFaceNeighbour.compressFromDense(raw.vertexFacesIndex);
@@ -171,10 +173,10 @@ void DeviceMeshBuilder::allocateMemory(DeviceMesh& mesh, const RawMeshConnectivi
 // ------------------------------
 
 void DeviceMeshBuilder::buildCSRData(DeviceMesh& mesh, const RawMeshConnectivity& raw){
-    SparseMatrixCSR<PyDAPS::Index> _faceEdgesIndex;
-    SparseMatrixCSR<PyDAPS::Index> _faceVertexesIndex;
-    SparseMatrixCSR<PyDAPS::Index> _cellFacesIndex;
-    SparseMatrixCSR<PyDAPS::Index> _cellVertexesIndex;
+    PyDAPS::math::SparseMatrixCSR<PyDAPS::Index> _faceEdgesIndex;
+    PyDAPS::math::SparseMatrixCSR<PyDAPS::Index> _faceVertexesIndex;
+    PyDAPS::math::SparseMatrixCSR<PyDAPS::Index> _cellFacesIndex;
+    PyDAPS::math::SparseMatrixCSR<PyDAPS::Index> _cellVertexesIndex;
     
     _cellVertexesIndex.compressFromAdjacency(raw.cellVertexesIndex);
     _faceEdgesIndex.compressFromAdjacency(raw.faceEdgesIndex);
@@ -323,3 +325,5 @@ void DeviceMeshBuilder::compute3DGeometry(DeviceMesh& mesh, const RawMeshConnect
 }
 
 // ------------------------------
+
+}

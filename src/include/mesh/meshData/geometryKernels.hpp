@@ -2,6 +2,8 @@
 
 #include "mesh/meshData/hostMesh.hpp"
 
+namespace PyDAPS::mesh {
+
 class GeometryKernel {
 public:
     virtual ~GeometryKernel() = default;
@@ -12,3 +14,5 @@ public:
     virtual void computeFaceProperties(HostMesh& mesh) = 0;
     virtual void computeCellProperties(HostMesh& mesh) = 0;
 };
+
+}

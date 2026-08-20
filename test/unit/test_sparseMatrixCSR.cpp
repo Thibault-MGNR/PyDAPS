@@ -17,7 +17,7 @@ TEST(sparseMatrixCSR, compressFromDense){
     std::vector<PyDAPS::Index> rowPtr = {0, 2, 4, 4, 6};
     std::vector<PyDAPS::Index> values = {1, 2, 1, 3, 10, 200};
 
-    SparseMatrixCSR<PyDAPS::Index> matCSR;
+    PyDAPS::math::SparseMatrixCSR<PyDAPS::Index> matCSR;
     matCSR.compressFromDense(matDense, 0);
     EXPECT_TRUE(matCSR.nnz() == 6);
     EXPECT_TRUE(matCSR.numCols() == 5);

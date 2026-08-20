@@ -1,6 +1,8 @@
 #include <cuda_runtime.h>
 #include <stdexcept>
 
+namespace PyDAPS::mesh {
+
 template <typename T>
 class DeviceScalar {
     private:
@@ -56,3 +58,5 @@ class DeviceScalar {
         T* data() { return d_ptr; }
         const T* data() const { return d_ptr; }
 };
+
+}

@@ -9,15 +9,15 @@
 
 int main(){
     
-    GmshReader reader;
+    PyDAPS::mesh::GmshReader reader;
     
-    RawMeshConnectivity mesh;
+    PyDAPS::mesh::RawMeshConnectivity mesh;
 
     reader.read("../src/app/meshs/maillage/barwith4holes.msh", mesh);
 
-    HostMesh hostMesh = HostMeshBuilder::buildFromRaw(mesh);
+    PyDAPS::mesh::HostMesh hostMesh = PyDAPS::mesh::HostMeshBuilder::buildFromRaw(mesh);
 
-    DeviceMesh deviceMesh = DeviceMeshBuilder::buildFromRaw(mesh);
+    PyDAPS::mesh::DeviceMesh deviceMesh = PyDAPS::mesh::DeviceMeshBuilder::buildFromRaw(mesh);
 
     std::cout << "Dimension: " << static_cast<PyDAPS::Index>(mesh.dimension) << std::endl;
     std::cout << "Vertices: " << mesh.nVertexes << std::endl;

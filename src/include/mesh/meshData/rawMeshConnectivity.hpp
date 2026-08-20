@@ -4,6 +4,8 @@
 #include <array>
 #include "type_defs.hpp"
 
+namespace PyDAPS::mesh {
+
 struct RawMeshConnectivity{
     PyDAPS::Index nCells = 0;
     PyDAPS::Index nFaces = 0;
@@ -24,3 +26,5 @@ struct RawMeshConnectivity{
     std::vector<std::vector<PyDAPS::Index>> vertexFacesIndex;
     std::vector<std::vector<PyDAPS::Index>>  vertexCellsIndex;
 };
+
+}

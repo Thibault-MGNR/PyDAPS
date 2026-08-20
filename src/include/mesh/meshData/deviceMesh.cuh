@@ -10,6 +10,8 @@
 #include "mesh/meshData/deviceScalar.cuh"
 #include <thrust/device_vector.h>
 
+namespace PyDAPS::mesh {
+
 // ------------------------------
 
 template<typename T>
@@ -123,3 +125,5 @@ struct DeviceMesh{
     CSRMatrixCu<PyDAPS::Index> vertexFaceNeighbour;
     CSRMatrixCu<PyDAPS::Index> vertexCellNeighbour;
 };
+
+}

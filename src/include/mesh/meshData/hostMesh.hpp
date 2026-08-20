@@ -22,6 +22,8 @@
  * =========================================================================================
  */
 
+ namespace PyDAPS::mesh {
+
 struct HostMesh{
     PyDAPS::Index nCells;
     PyDAPS::Index nFaces;
@@ -31,8 +33,8 @@ struct HostMesh{
 
     // Raw data
     std::vector<Vec3> vertexPosition;
-    SparseMatrixCSR<PyDAPS::Index> faceEdgesIndex;
-    SparseMatrixCSR<PyDAPS::Index> cellFacesIndex;
+    PyDAPS::math::SparseMatrixCSR<PyDAPS::Index> faceEdgesIndex;
+    PyDAPS::math::SparseMatrixCSR<PyDAPS::Index> cellFacesIndex;
     std::vector<std::array<PyDAPS::Index, 2>> edgeVertexesIndex;
     // add cellVertexesIndex
 
@@ -56,7 +58,9 @@ struct HostMesh{
     std::vector<Real> edgeLength;
 
     // Vertexes data
-    SparseMatrixCSR<PyDAPS::Index> vertexEdgeNeighbour;
-    SparseMatrixCSR<PyDAPS::Index> vertexFaceNeighbour;
-    SparseMatrixCSR<PyDAPS::Index> vertexCellNeighbour;
+    PyDAPS::math::SparseMatrixCSR<PyDAPS::Index> vertexEdgeNeighbour;
+    PyDAPS::math::SparseMatrixCSR<PyDAPS::Index> vertexFaceNeighbour;
+    PyDAPS::math::SparseMatrixCSR<PyDAPS::Index> vertexCellNeighbour;
 };
+
+ }

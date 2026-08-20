@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cmath>
+
 #ifdef USE_DOUBLE_PRECISION
     using Real = double;
 #else

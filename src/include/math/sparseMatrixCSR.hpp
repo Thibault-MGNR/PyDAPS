@@ -10,6 +10,8 @@
 
 constexpr PyDAPS::Index _UINT_MAX = std::numeric_limits<PyDAPS::Index>::max();
 
+namespace PyDAPS::math {
+
 struct SparseMatrixCSRView {
     PyDAPS::Index* row_ptr;
     PyDAPS::Index* col_ind;
@@ -135,3 +137,5 @@ class SparseMatrixCSR {
             _numCols = 0;
         }
 };
+
+}
